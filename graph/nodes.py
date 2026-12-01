@@ -3,9 +3,8 @@ import json
 import pathlib
 import re
 
-from app.models import StoryModel
 from graph.llm import structured
-from graph.state import DraftStory, ParsedTicket, StoryState
+from graph.state import ParsedTicket, Story, StoryState
 from tools.metrics import summarize_metrics
 from tools.similar import SimilarSearch
 
@@ -58,6 +57,5 @@ def draft(state: StoryState) -> dict:
         },
         indent=2,
     )
-    story = structured(DRAFT_SYS, user, DraftStory)
-    StoryModel(**story.model_dump())  # enforce v1 business rules (e.g. >= 2 acceptance criteria)
+    story = structured(DRAFT_SYS, user, Story)  # Pydantic validators enforce >=2 ACs, Fibonacci estimate
     return {"draft_story": story.model_dump(), "revision_count": 0}
