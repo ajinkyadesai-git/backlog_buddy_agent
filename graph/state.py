@@ -40,6 +40,45 @@ class Story(BaseModel):
         return v
 
 
+RUBRIC_CRITERIA = (
+    "independent", "negotiable", "valuable", "estimable", "small", "testable",
+    "ac_clarity", "non_ambiguous", "outcome_focused",
+)
+PASS_THRESHOLD = 4  # docs/rubric.md: PASS if every criterion >= 4/5
+
+
+class Critique(BaseModel):
+    """LLM-as-judge output: one 1-5 score per rubric criterion plus actionable feedback."""
+    independent: int
+    negotiable: int
+    valuable: int
+    estimable: int
+    small: int
+    testable: int
+    ac_clarity: int = Field(description="Acceptance criteria use clear Given/When/Then")
+    non_ambiguous: int
+    outcome_focused: int
+    critique: str = Field(description="Specific, actionable fixes for every criterion scored below 4; empty if none")
+
+    @field_validator(*RUBRIC_CRITERIA)
+    @classmethod
+    def one_to_five(cls, v):
+        if not 1 <= v <= 5:
+            raise ValueError("scores must be 1-5")
+        return v
+
+    def scores(self) -> dict:
+        return {c: getattr(self, c) for c in RUBRIC_CRITERIA}
+
+    @property
+    def passed(self) -> bool:
+        return min(self.scores().values()) >= PASS_THRESHOLD
+
+    @property
+    def average(self) -> float:
+        return round(sum(self.scores().values()) / len(RUBRIC_CRITERIA), 2)
+
+
 # ---------- Graph state ----------
 
 class StoryState(TypedDict, total=False):
@@ -54,7 +93,9 @@ class StoryState(TypedDict, total=False):
     # draft / reflect / revise
     draft_story: dict
     critique: Optional[str]
-    score: Optional[float]
+    score: Optional[float]          # average of the 9 rubric scores (1-5)
+    rubric_scores: dict             # per-criterion scores from the judge
+    passed: bool                    # every criterion >= 4
     revision_count: int
     # human-in-the-loop
     approved: Optional[bool]

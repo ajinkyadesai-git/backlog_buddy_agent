@@ -4,7 +4,7 @@ import pathlib
 import re
 
 from graph.llm import structured
-from graph.state import ParsedTicket, Story, StoryState
+from graph.state import Critique, ParsedTicket, Story, StoryState
 from tools.metrics import summarize_metrics
 from tools.similar import SimilarSearch
 
@@ -21,6 +21,17 @@ DRAFT_SYS = (
     "You are a senior PM. Turn the parsed ticket into one INVEST user story that follows "
     "the style guide. Acceptance criteria must be testable Given/When/Then statements."
 )
+REFLECT_SYS = (
+    "You are a strict reviewer of user stories. Score the story 1-5 on each rubric criterion. "
+    "Be honest: a 4 means sprint-ready, a 5 means nothing to improve. For every criterion "
+    "below 4, give a specific fix in the critique."
+)
+REVISE_SYS = (
+    "You are a senior PM. Revise the user story to address every point in the critique. "
+    "Keep what already works and follow the style guide."
+)
+MAX_REVISIONS = 2
+RUBRIC = (ROOT / "docs" / "rubric.md").read_text(encoding="utf-8")
 
 _similar = None
 
@@ -59,3 +70,38 @@ def draft(state: StoryState) -> dict:
     )
     story = structured(DRAFT_SYS, user, Story)  # Pydantic validators enforce >=2 ACs, Fibonacci estimate
     return {"draft_story": story.model_dump(), "revision_count": 0}
+
+
+def reflect(state: StoryState) -> dict:
+    """LLM-as-judge: score the current draft against docs/rubric.md."""
+    user = json.dumps({"story": state["draft_story"], "rubric": RUBRIC}, indent=2)
+    c = structured(REFLECT_SYS, user, Critique)
+    return {
+        "rubric_scores": c.scores(),
+        "score": c.average,
+        "passed": c.passed,
+        "critique": c.critique,
+    }
+
+
+def revise(state: StoryState) -> dict:
+    """Rewrite the draft using the judge's critique."""
+    user = json.dumps(
+        {
+            "story": state["draft_story"],
+            "critique": state["critique"],
+            "rubric_scores": state["rubric_scores"],
+            "ticket": state["parsed"],
+            "style_guide": STYLE_GUIDE,
+        },
+        indent=2,
+    )
+    story = structured(REVISE_SYS, user, Story)
+    return {"draft_story": story.model_dump(), "revision_count": state.get("revision_count", 0) + 1}
+
+
+def route_after_reflect(state: StoryState) -> str:
+    """Conditional edge: loop back to revise until it passes or we hit the cap."""
+    if not state["passed"] and state.get("revision_count", 0) < MAX_REVISIONS:
+        return "revise"
+    return "done"
