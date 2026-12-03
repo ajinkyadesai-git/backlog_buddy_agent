@@ -1,0 +1,68 @@
+[
+  {
+    "id": "E07",
+    "set": "core",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.56,
+    "revisions": 2,
+    "title": "Announce board card content to screen readers instead of 'group'",
+    "estimate": 3,
+    "acs": 4,
+    "seconds": 62,
+    "input_tokens": 29057,
+    "output_tokens": 13965
+  },
+  {
+    "id": "E10",
+    "set": "core",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.67,
+    "revisions": 1,
+    "title": "Prevent silent loss of comments added offline on iOS",
+    "estimate": 5,
+    "acs": 5,
+    "seconds": 44,
+    "input_tokens": 19461,
+    "output_tokens": 9560
+  },
+  {
+    "id": "H06",
+    "set": "hard",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.44,
+    "revisions": 0,
+    "title": "Restore webhook deliveries to CRM failing with HTTP 401",
+    "estimate": 3,
+    "acs": 5,
+    "seconds": 21,
+    "input_tokens": 10206,
+    "output_tokens": 4208
+  }
+]

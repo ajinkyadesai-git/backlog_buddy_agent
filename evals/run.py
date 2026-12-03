@@ -3,6 +3,7 @@
     python evals/run.py                 # all tickets
     python evals/run.py --limit 3       # first 3 (what CI runs, to keep cost low)
     python evals/run.py --set core      # only the 10 core tickets (or --set hard)
+    python evals/run.py --ids E07,E10   # only these tickets
     python evals/run.py --min-pass 0.7  # exit 1 if the pass rate is below 70%
 
 A ticket PASSES only if every check passes:
@@ -116,6 +117,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int)
     ap.add_argument("--set", choices=["core", "hard"], help="only run one ticket set")
+    ap.add_argument("--ids", help="comma-separated ticket ids, e.g. E07,E10,H06")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--min-pass", type=float, default=0.0)
     args = ap.parse_args()
@@ -123,6 +125,9 @@ def main():
     tickets = [json.loads(l) for l in (ROOT / "evals" / "tickets.jsonl").read_text().splitlines() if l.strip()]
     if args.set:
         tickets = [t for t in tickets if t.get("set", "core") == args.set]
+    if args.ids:
+        wanted = set(args.ids.split(","))
+        tickets = [t for t in tickets if t["id"] in wanted]
     tickets = tickets[: args.limit] if args.limit else tickets
     with ThreadPoolExecutor(args.workers) as pool:
         results = list(pool.map(run_one, tickets))

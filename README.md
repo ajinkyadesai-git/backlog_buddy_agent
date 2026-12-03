@@ -176,7 +176,9 @@ What changed:
 What it showed:
 - **The verdict is now stable on these stories, but the judge is also stricter in a different place.** Before, almost every first draft failed on `non_ambiguous` (vague words such as "key details"). With anchors, the judge accepts one resolvable vague phrase and looks harder at things like Given/When/Then shape.
 - **The anchors did most of the work; sampling helped at the margin** (10 to 8 changed scores, 0.17 to 0.13 spread). Sampling costs 3x the judge tokens, so it is a setting: `JUDGE_SAMPLES=1` keeps the anchored judge at the old price.
-- **Caveat:** 6 stories × 5 runs is a small sample. The full 18-ticket re-run with the new judge was cut short by the API spending limit (3 of 18 tickets completed, all 3 passed), so the 15/18 table above is still from the old judge.
+- **The 3 tickets the old judge failed now pass.** Re-running E07, E10 and H06 end to end with the new judge: **3/3 pass**, every check green (scores 4.56, 4.67, 4.44; `evals/results_judge_rerun.md`, `python evals/run.py --ids E07,E10,H06`). The 15/18 table above is still from the old judge; a full 18-ticket re-run is the next step.
+- **Cost went up.** The judge now writes evidence and is called 3 times, so a judge call is about 2,650 input and 1,400 output tokens and the 3-ticket re-run used 58.7k in / 27.7k out tokens, about **$0.26 per ticket** on Opus 5.5 ($4 / $20 per million), up from about $0.10. A full 18-ticket run is now roughly $5. `JUDGE_SAMPLES=1` cuts most of that.
+- **Caveat:** 6 stories × 5 runs and 3 re-run tickets are small samples.
 
 
 ---
