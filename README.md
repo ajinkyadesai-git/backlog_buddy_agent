@@ -59,7 +59,7 @@ graph TD;
 |---|---|---|
 | `parse` | Redacts PII, asks Claude for a `ParsedTicket` (user, problem, outcome, feature, bug or not), then pulls 3 similar past tickets (TF-IDF) and feature metrics | `parsed`, `similar_tickets`, `metrics` |
 | `draft` | Claude writes a `Story` (title, description, acceptance criteria, estimate, labels) following `docs/style_guide.md` | `draft_story`, `revision_count=0` |
-| `reflect` | LLM-as-judge: Claude scores 9 rubric criteria 1 to 5 (`docs/rubric.md`). Code, not the model, decides pass: every criterion >= 4 | `score`, `rubric_scores`, `passed`, `critique` |
+| `reflect` | LLM-as-judge: Claude scores 9 rubric criteria 1 to 5 against anchored definitions (`docs/rubric.md`), quoting evidence first. It scores 3 times in parallel and keeps the median per criterion. Code, not the model, decides pass: every criterion >= 4 | `score`, `rubric_scores`, `passed`, `critique` |
 | `revise` | Claude rewrites the story from the critique | `draft_story`, `revision_count + 1` |
 | `create_issue` | The only side effect. Runs after approval; dry run unless `--live` | `issue_url` |
 
@@ -158,6 +158,26 @@ Latest full run, all 18 tickets (Dec 3, 2026, `claude-opus-5-5`, dry run, 2 min 
 
 The "before scope fix" table is in the git history (`git show v2:evals/results.md`).
 
+### Before and after: making the judge consistent
+
+The judge was the only noisy check, so I measured the noise directly. `evals/judge_consistency.py` takes 6 **fixed** stories (`evals/judge_fixtures.json`: the 3 that failed above plus 3 that passed) and scores each one 5 times. The stories never change, so any difference between runs is the judge, not the agent.
+
+| | Before | + anchored rubric | + median of 3 samples |
+|---|---|---|---|
+| Stories whose pass/fail flipped between runs | 1/6 | 0/6 | **0/6** |
+| Criterion scores that changed between runs | 12/54 | 10/54 | **8/54** |
+| Average spread of the overall score | 0.20 | 0.17 | **0.13** |
+
+What changed:
+1. **Anchored rubric** (`docs/rubric.md`). Each criterion now says what earns a 5, a 4 and a 3. Before, it was just the list of names, so "is this a 3 or a 4?" was the model's mood.
+2. **Evidence before scores** (`Critique.evidence` in `graph/state.py`). Structured output generates fields in order, so the judge quotes the deciding words from the story before it commits to a number.
+3. **Median of 3 samples** (`judge()` in `graph/nodes.py`, `JUDGE_SAMPLES`). Three calls run in parallel; the median per criterion means one unlucky sample cannot fail a story and one lucky one cannot pass it. This triples judge tokens, and a small rate-limit retry policy in `graph/llm.py` absorbs the extra concurrency.
+
+What it showed:
+- **The verdict is now stable on these stories, but the judge is also stricter in a different place.** Before, almost every first draft failed on `non_ambiguous` (vague words such as "key details"). With anchors, the judge accepts one resolvable vague phrase and looks harder at things like Given/When/Then shape.
+- **The anchors did most of the work; sampling helped at the margin** (10 to 8 changed scores, 0.17 to 0.13 spread). Sampling costs 3x the judge tokens, so it is a setting: `JUDGE_SAMPLES=1` keeps the anchored judge at the old price.
+- **Caveat:** 6 stories × 5 runs is a small sample. The full 18-ticket re-run with the new judge was cut short by the API spending limit (3 of 18 tickets completed, all 3 passed), so the 15/18 table above is still from the old judge.
+
 
 ---
 
@@ -171,9 +191,10 @@ cp .env.example .env        # add ANTHROPIC_API_KEY (and GitHub settings for --l
 python run_graph.py                     # sample ticket, pauses for approval, dry run
 python run_graph.py my_ticket.txt       # your own report
 python run_graph.py --live              # really create the GitHub issue on approval
-python -m pytest -q tests               # 25 offline tests, no API key needed
+python -m pytest -q tests               # 29 offline tests, no API key needed
 python evals/run.py                     # all 18 tickets, about $1.80 on Opus 5.5
 python evals/run.py --set hard          # only the 8 hard tickets
+python evals/judge_consistency.py --runs 5 --label mine   # how consistent is the judge?
 ```
 
 CI (`.github/workflows/evals.yml`) runs the unit tests on every pull request, then the first 3 eval tickets if the `ANTHROPIC_API_KEY` repository secret is set. Run it by hand from the Actions tab with a larger `limit` for the full set.
@@ -188,7 +209,7 @@ graph/llm.py       one Claude call -> one validated Pydantic object
 graph/obs.py       per-node JSON logging (timing, tokens, score)
 run_graph.py       CLI: run, pause, approve / edit / reject, resume
 tools/             v1 tools reused: similar tickets (TF-IDF), metrics, GitHub API
-evals/             tickets.jsonl, run.py, latest results
+evals/             tickets.jsonl, run.py, latest results, judge consistency test
 tests/             offline tests for the loop, interrupt and logging
 docs/              rubric, style guide, generated graph diagram, demo script
 ```
