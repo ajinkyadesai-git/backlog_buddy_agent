@@ -20,7 +20,8 @@ T = TypeVar("T", bound=BaseModel)
 def client() -> anthropic.Anthropic:
     global _client
     if _client is None:
-        _client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
+        # reads ANTHROPIC_API_KEY; extra retries (with backoff) ride out 429s from parallel judge samples
+        _client = anthropic.Anthropic(max_retries=6)
     return _client
 
 

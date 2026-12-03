@@ -49,6 +49,11 @@ PASS_THRESHOLD = 4  # docs/rubric.md: PASS if every criterion >= 4/5
 
 class Critique(BaseModel):
     """LLM-as-judge output: one 1-5 score per rubric criterion plus actionable feedback."""
+    # Field order is generation order: the judge writes its evidence before any score.
+    evidence: str = Field(
+        default="",
+        description="One line per criterion, in rubric order: the anchor that applies and a short quote from the story that decides it",
+    )
     independent: int
     negotiable: int
     valuable: int

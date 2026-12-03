@@ -44,6 +44,7 @@ def fake_claude(monkeypatch):
         return critique(judge_scores.pop(0))
 
     monkeypatch.setattr(nodes, "structured", fake)
+    monkeypatch.setattr(nodes, "JUDGE_SAMPLES", 1)  # loop logic tests: one judge call per reflect
     return calls, judge_scores
 
 
@@ -104,6 +105,7 @@ def test_cap_hands_over_best_version_not_last(monkeypatch):
         return critique(next(scores))
 
     monkeypatch.setattr(nodes, "structured", fake)
+    monkeypatch.setattr(nodes, "JUDGE_SAMPLES", 1)
     final = build_graph().invoke({"raw_report": "x"}, cfg())
 
     assert final["revision_count"] == 2

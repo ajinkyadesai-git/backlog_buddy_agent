@@ -1,10 +1,14 @@
 """LangGraph nodes. Each takes the state and returns only the keys it updates."""
+import contextvars
 import json
+import os
 import pathlib
 import re
+import statistics
+from concurrent.futures import ThreadPoolExecutor
 
 from graph.llm import structured
-from graph.state import Critique, ParsedTicket, Story, StoryState
+from graph.state import RUBRIC_CRITERIA, Critique, ParsedTicket, Story, StoryState
 from tools.metrics import summarize_metrics
 from tools.similar import SimilarSearch
 
@@ -25,10 +29,12 @@ DRAFT_SYS = (
     "in one sentence of the description."
 )
 REFLECT_SYS = (
-    "You are a strict reviewer of user stories. Score the story 1-5 on each rubric criterion. "
-    "Be honest: a 4 means sprint-ready, a 5 means nothing to improve. For every criterion "
-    "below 4, give a specific fix in the critique. Prefer fixes that sharpen, merge or cut "
-    "over fixes that add scope. A story with more than 6 acceptance criteria is not Small."
+    "You are a strict reviewer of user stories. Score the story 1-5 on each rubric criterion "
+    "using the rubric's anchors, not your general impression. First write the evidence: for "
+    "each criterion, the anchor that applies and a short quote from the story that decides it. "
+    "Then give the scores, which must match the evidence. For every criterion below 4, give a "
+    "specific fix in the critique. Prefer fixes that sharpen, merge or cut over fixes that add "
+    "scope. A story with more than 6 acceptance criteria is not Small."
 )
 REVISE_SYS = (
     "You are a senior PM. Revise the user story to address the critique by tightening it, "
@@ -38,6 +44,9 @@ REVISE_SYS = (
     "works and follow the style guide."
 )
 MAX_REVISIONS = 2
+# The judge scores each story this many times and keeps the median per criterion,
+# so one unlucky sample cannot flip pass/fail. 1 = the old single-call judge.
+JUDGE_SAMPLES = int(os.getenv("JUDGE_SAMPLES", "3"))
 RUBRIC = (ROOT / "docs" / "rubric.md").read_text(encoding="utf-8")
 
 _similar = None
@@ -94,10 +103,34 @@ def draft(state: StoryState) -> dict:
     return {"draft_story": story.model_dump(), "revision_count": 0}
 
 
+def judge(story: dict, samples: int = None) -> Critique:
+    """Score one story against docs/rubric.md. Also used by evals/judge_consistency.py.
+
+    Runs `samples` independent judge calls in parallel and returns the median score per
+    criterion, with the critique of the sample closest to that median.
+    """
+    samples = samples or JUDGE_SAMPLES
+    user = json.dumps({"story": story, "rubric": RUBRIC}, indent=2)
+    if samples == 1:
+        return structured(REFLECT_SYS, user, Critique)
+    # copy_context: each thread keeps the node's token counter (a ContextVar) for the logs
+    with ThreadPoolExecutor(samples) as pool:
+        futures = [pool.submit(contextvars.copy_context().run, structured, REFLECT_SYS, user, Critique)
+                   for _ in range(samples)]
+        results = [f.result() for f in futures]
+    return median_critique(results)
+
+
+def median_critique(results: list) -> Critique:
+    """Median score per criterion; keep the critique and evidence of the closest sample."""
+    median = {c: int(statistics.median_low(r.scores()[c] for r in results)) for c in RUBRIC_CRITERIA}
+    closest = min(results, key=lambda r: sum(abs(r.scores()[c] - median[c]) for c in RUBRIC_CRITERIA))
+    return Critique(**median, critique=closest.critique, evidence=closest.evidence)
+
+
 def reflect(state: StoryState) -> dict:
     """LLM-as-judge: score the current draft against docs/rubric.md."""
-    user = json.dumps({"story": state["draft_story"], "rubric": RUBRIC}, indent=2)
-    c = structured(REFLECT_SYS, user, Critique)
+    c = judge(state["draft_story"])
     result = {
         "rubric_scores": c.scores(),
         "score": c.average,

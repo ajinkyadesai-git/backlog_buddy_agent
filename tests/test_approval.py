@@ -90,7 +90,8 @@ def test_one_json_log_line_per_node(setup):
     lines = [json.loads(l) for l in (log_dir / "nodes.jsonl").read_text().splitlines()]
     assert [l["node"] for l in lines] == ["parse", "draft", "reflect"]
     reflect = lines[-1]
-    assert reflect["input_tokens"] == 100 and reflect["output_tokens"] == 20
+    # the judge samples 3 times per reflect; the log line counts all of them
+    assert reflect["input_tokens"] == 300 and reflect["output_tokens"] == 60 and reflect["llm_calls"] == 3
     assert reflect["score"] == 5.0 and reflect["status"] == "ok"
     assert reflect["run_id"] == config["configurable"]["thread_id"]
 

@@ -20,6 +20,7 @@ logger.propagate = False
 
 
 _handler_lock = threading.Lock()
+_usage_lock = threading.Lock()
 
 
 def _ensure_handler():
@@ -38,9 +39,10 @@ def record_usage(input_tokens: int, output_tokens: int) -> None:
     """Called by the Claude helper after every API call; adds to the current node's totals."""
     u = _usage.get()
     if u is not None:
-        u["input_tokens"] += input_tokens or 0
-        u["output_tokens"] += output_tokens or 0
-        u["llm_calls"] += 1
+        with _usage_lock:  # the judge's parallel samples share one node's totals
+            u["input_tokens"] += input_tokens or 0
+            u["output_tokens"] += output_tokens or 0
+            u["llm_calls"] += 1
 
 
 def logged(name: str, fn):
