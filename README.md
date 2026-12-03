@@ -93,26 +93,46 @@ graph TD;
 - **pii:** no email or phone number in the output
 - **size:** estimate <= 8 points and 2 to 8 acceptance criteria
 
-Latest full run (Dec 2, 2026, `claude-opus-5-5`, dry run):
+### Before and after: fixing scope creep found by the evals
 
-**Pass rate: 6/10 (60%)**. Check pass rates: judge 8/10, bug 10/10, feature 10/10, labels 10/10, pii 10/10, size 7/10.
+| | Before (v2 tag) | After (scope fix) |
+|---|---|---|
+| **Pass rate** | **6/10 (60%)** | **10/10 (100%)** |
+| judge | 8/10 | 10/10 |
+| bug / feature / labels / pii | 10/10 each | 10/10 each |
+| size (<= 8 pts, 2-8 ACs) | 7/10 | 10/10 |
+| Acceptance criteria per story | 5 to 12 (avg 8.0) | 3 to 6 (avg 4.5) |
+| Revisions per ticket (avg) | 1.4 | 0.9 |
+| Wall time, 10 tickets in parallel | 2 min 41 s | 1 min 14 s |
+| Tokens (in / out) | 374k / 169k | 349k / 118k |
+
+**What the first run showed.** Understanding the ticket was already solid (bug, feature, labels and PII 10/10). The weak spot was **scope creep in the revise loop**: the judge asked for more precision, and each revision answered by adding acceptance criteria, ending at 9, 11 and 12 on the failing tickets. Two revisions could also leave the story worse than the first draft (one test ticket went 3.67, 4.0, 3.11), and the last version was what got shown for approval.
+
+**What changed** (`graph/nodes.py`):
+1. `draft` aims for 3 to 6 acceptance criteria and names anything beyond one sprint as a follow-up instead of including it.
+2. `revise` must tighten, not grow: sharpen vague criteria, merge overlapping ones, cut out-of-sprint scope, never exceed 6 criteria or lengthen the description.
+3. The judge prefers fixes that sharpen or cut, and treats more than 6 criteria as not Small.
+4. `reflect` remembers the best-ranked version (passed, then lowest criterion, then average). If the loop ends at the cap without a pass, the best version goes to the human, not the last one. Covered by a unit test.
+
+**Caveats.** This is one run on 10 tickets, and LLM output varies between runs. The judge prompt changed too, so the judge column is not a pure before/after; the size check is plain code and is. 100% means this set is now too easy to show further gains: the next step is more and harder tickets (vague one-liners, several requests in one report, non-English text).
+
+Latest full run (after the fix; `claude-opus-5-5`, dry run):
 
 | Ticket | Result | Judge score | Revisions | judge | bug | feature | labels | pii | size | Est. | ACs |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| E01 Android 2FA expired | ❌ | 4.11 | 2 | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 7 |
-| E02 CSV export timeout | ✅ | 4.11 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
-| E03 Bulk label edit | ❌ | 4.56 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5 | 9 |
-| E04 Email digest | ✅ | 4.22 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 8 |
-| E05 Invoice currency | ✅ | 4.33 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 6 |
-| E06 Case-insensitive search | ✅ | 4.78 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 2 | 8 |
-| E07 Screen reader on board | ❌ | 4.44 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5 | 11 |
-| E08 Slack on Done | ✅ | 4.33 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 8 |
-| E09 Okta SSO loop | ✅ | 4.44 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 6 |
-| E10 iOS offline comment | ❌ | 4.00 | 2 | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | 5 | 12 |
+| E01 Android 2FA expired | ✅ | 4.11 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 3 |
+| E02 CSV export timeout | ✅ | 4.22 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 4 |
+| E03 Bulk label edit | ✅ | 4.44 | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 6 |
+| E04 Email digest | ✅ | 4.22 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+| E05 Invoice currency | ✅ | 4.67 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 4 |
+| E06 Case-insensitive search | ✅ | 4.56 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 2 | 4 |
+| E07 Screen reader on board | ✅ | 4.44 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 3 |
+| E08 Slack on Done | ✅ | 4.11 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 6 |
+| E09 Okta SSO loop | ✅ | 4.22 | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+| E10 iOS offline comment | ✅ | 4.22 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
 
-About 373k input and 169k output tokens for the 10 tickets, 2 min 41 s with 5 in parallel.
+The "before" table is in the git history (`git show v2:evals/results.md`).
 
-**What the evals show.** Understanding the ticket is solid (bug, feature, labels and PII are 10/10). The weak spot is **scope creep in the revise loop**: the judge asks for more precision, and each revision answers by adding acceptance criteria. 9 of 10 tickets needed at least one revision, and the three size failures (9, 11 and 12 ACs) all came out of revisions. That is the next thing to fix: tell `revise` to tighten rather than add, and keep the best-scoring draft instead of the last one.
 
 ---
 

@@ -19,16 +19,23 @@ PARSE_SYS = (
 )
 DRAFT_SYS = (
     "You are a senior PM. Turn the parsed ticket into one INVEST user story that follows "
-    "the style guide. Acceptance criteria must be testable Given/When/Then statements."
+    "the style guide. Acceptance criteria must be testable Given/When/Then statements. "
+    "Aim for 3 to 6 acceptance criteria and keep the story small enough for one sprint: "
+    "if the report covers more, write the core story and name the rest as follow-ups "
+    "in one sentence of the description."
 )
 REFLECT_SYS = (
     "You are a strict reviewer of user stories. Score the story 1-5 on each rubric criterion. "
     "Be honest: a 4 means sprint-ready, a 5 means nothing to improve. For every criterion "
-    "below 4, give a specific fix in the critique."
+    "below 4, give a specific fix in the critique. Prefer fixes that sharpen, merge or cut "
+    "over fixes that add scope. A story with more than 6 acceptance criteria is not Small."
 )
 REVISE_SYS = (
-    "You are a senior PM. Revise the user story to address every point in the critique. "
-    "Keep what already works and follow the style guide."
+    "You are a senior PM. Revise the user story to address the critique by tightening it, "
+    "not by growing it. Make vague criteria precise, merge overlapping ones, and cut or move "
+    "to a one-line follow-up note anything outside one sprint. Never end with more than 6 "
+    "acceptance criteria or a longer description than you started with. Keep what already "
+    "works and follow the style guide."
 )
 MAX_REVISIONS = 2
 RUBRIC = (ROOT / "docs" / "rubric.md").read_text(encoding="utf-8")
@@ -76,12 +83,27 @@ def reflect(state: StoryState) -> dict:
     """LLM-as-judge: score the current draft against docs/rubric.md."""
     user = json.dumps({"story": state["draft_story"], "rubric": RUBRIC}, indent=2)
     c = structured(REFLECT_SYS, user, Critique)
-    return {
+    result = {
         "rubric_scores": c.scores(),
         "score": c.average,
         "passed": c.passed,
         "critique": c.critique,
     }
+    # Track the best version seen so far, so a revision that makes things worse is not shipped.
+    current = {"draft_story": state["draft_story"], **result}
+    best = state.get("best")
+    if best is None or _rank(current) > _rank(best):
+        best = current
+    result["best"] = best
+    out_of_revisions = state.get("revision_count", 0) >= MAX_REVISIONS
+    if not c.passed and out_of_revisions:
+        result.update(best)  # loop is over: hand the best version to the human, not the last one
+    return result
+
+
+def _rank(version: dict) -> tuple:
+    """Order versions by: passed, then lowest criterion score, then average score."""
+    return (version["passed"], min(version["rubric_scores"].values()), version["score"])
 
 
 def revise(state: StoryState) -> dict:

@@ -1,9 +1,9 @@
 [
   {
     "id": "E01",
-    "pass": false,
+    "pass": true,
     "checks": {
-      "judge": false,
+      "judge": true,
       "bug": true,
       "feature": true,
       "labels": true,
@@ -11,13 +11,13 @@
       "size": true
     },
     "score": 4.11,
-    "revisions": 2,
-    "title": "Fix 2FA codes rejected as expired on Android",
+    "revisions": 1,
+    "title": "Fix 2FA 'code expired' error for fresh codes on Android",
     "estimate": 5,
-    "acs": 7,
-    "seconds": 60,
-    "input_tokens": 48476,
-    "output_tokens": 22872
+    "acs": 3,
+    "seconds": 30,
+    "input_tokens": 38065,
+    "output_tokens": 13115
   },
   {
     "id": "E02",
@@ -30,34 +30,34 @@
       "pii": true,
       "size": true
     },
-    "score": 4.11,
+    "score": 4.22,
     "revisions": 1,
-    "title": "Fix CSV Export timeout for large datasets up to 250k rows",
+    "title": "Make CSV Export reliable for large order datasets (up to 100k rows)",
     "estimate": 5,
-    "acs": 5,
-    "seconds": 33,
-    "input_tokens": 30464,
-    "output_tokens": 11732
+    "acs": 4,
+    "seconds": 31,
+    "input_tokens": 37305,
+    "output_tokens": 13525
   },
   {
     "id": "E03",
-    "pass": false,
+    "pass": true,
     "checks": {
       "judge": true,
       "bug": true,
       "feature": true,
       "labels": true,
       "pii": true,
-      "size": false
+      "size": true
     },
-    "score": 4.56,
-    "revisions": 1,
-    "title": "Bulk Edit: add or remove labels on selected tickets",
+    "score": 4.44,
+    "revisions": 0,
+    "title": "Bulk Edit labels on multiple selected tickets",
     "estimate": 5,
-    "acs": 9,
-    "seconds": 41,
-    "input_tokens": 32412,
-    "output_tokens": 15448
+    "acs": 6,
+    "seconds": 13,
+    "input_tokens": 18765,
+    "output_tokens": 5225
   },
   {
     "id": "E04",
@@ -71,13 +71,13 @@
       "size": true
     },
     "score": 4.22,
-    "revisions": 2,
-    "title": "Add Daily digest option for comment emails with 08:00 scheduled send",
+    "revisions": 1,
+    "title": "Add daily digest option for comment email notifications",
     "estimate": 5,
-    "acs": 8,
-    "seconds": 48,
-    "input_tokens": 46344,
-    "output_tokens": 17924
+    "acs": 5,
+    "seconds": 33,
+    "input_tokens": 37730,
+    "output_tokens": 14575
   },
   {
     "id": "E05",
@@ -90,14 +90,14 @@
       "pii": true,
       "size": true
     },
-    "score": 4.33,
+    "score": 4.67,
     "revisions": 1,
-    "title": "Fix Invoice PDF currency label to use the invoice's stored currency",
+    "title": "Invoice PDFs label amounts with the invoice's stored currency",
     "estimate": 3,
-    "acs": 6,
-    "seconds": 31,
-    "input_tokens": 29604,
-    "output_tokens": 11340
+    "acs": 4,
+    "seconds": 22,
+    "input_tokens": 36610,
+    "output_tokens": 9455
   },
   {
     "id": "E06",
@@ -110,34 +110,34 @@
       "pii": true,
       "size": true
     },
-    "score": 4.78,
+    "score": 4.56,
     "revisions": 1,
     "title": "Make ticket ID search case-insensitive",
     "estimate": 2,
-    "acs": 8,
-    "seconds": 32,
-    "input_tokens": 28188,
-    "output_tokens": 12020
+    "acs": 4,
+    "seconds": 24,
+    "input_tokens": 35265,
+    "output_tokens": 11165
   },
   {
     "id": "E07",
-    "pass": false,
+    "pass": true,
     "checks": {
       "judge": true,
       "bug": true,
       "feature": true,
       "labels": true,
       "pii": true,
-      "size": false
+      "size": true
     },
     "score": 4.44,
     "revisions": 2,
-    "title": "Fix NVDA announcing only 'group' for cards on Board View",
-    "estimate": 5,
-    "acs": 11,
-    "seconds": 58,
-    "input_tokens": 46992,
-    "output_tokens": 21784
+    "title": "Announce board card content to NVDA instead of 'group'",
+    "estimate": 3,
+    "acs": 3,
+    "seconds": 48,
+    "input_tokens": 54220,
+    "output_tokens": 22195
   },
   {
     "id": "E08",
@@ -150,14 +150,14 @@
       "pii": true,
       "size": true
     },
-    "score": 4.33,
+    "score": 4.11,
     "revisions": 1,
-    "title": "Post Slack notification when a ticket moves to Done",
+    "title": "Auto-post tickets to Slack channel when moved to Done",
     "estimate": 5,
-    "acs": 8,
+    "acs": 6,
     "seconds": 27,
-    "input_tokens": 28976,
-    "output_tokens": 8920
+    "input_tokens": 36810,
+    "output_tokens": 12625
   },
   {
     "id": "E09",
@@ -170,33 +170,33 @@
       "pii": true,
       "size": true
     },
-    "score": 4.44,
-    "revisions": 1,
-    "title": "Fix Okta SSO login redirect loop introduced in latest release",
+    "score": 4.22,
+    "revisions": 0,
+    "title": "Fix Okta SSO redirect loop that blocks sign-in",
     "estimate": 5,
-    "acs": 6,
-    "seconds": 27,
-    "input_tokens": 29320,
-    "output_tokens": 9420
+    "acs": 5,
+    "seconds": 13,
+    "input_tokens": 18410,
+    "output_tokens": 5150
   },
   {
     "id": "E10",
-    "pass": false,
+    "pass": true,
     "checks": {
-      "judge": false,
+      "judge": true,
       "bug": true,
       "feature": true,
       "labels": true,
       "pii": true,
-      "size": false
+      "size": true
     },
-    "score": 4.0,
-    "revisions": 2,
-    "title": "Save unsent iOS comments on device with manual Retry (Part 1 of 2)",
+    "score": 4.22,
+    "revisions": 1,
+    "title": "Prevent silent loss of comments added offline on iOS",
     "estimate": 5,
-    "acs": 12,
-    "seconds": 98,
-    "input_tokens": 52760,
-    "output_tokens": 37456
+    "acs": 5,
+    "seconds": 24,
+    "input_tokens": 35780,
+    "output_tokens": 10605
   }
 ]

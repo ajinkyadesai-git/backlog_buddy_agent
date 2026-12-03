@@ -96,6 +96,7 @@ class StoryState(TypedDict, total=False):
     score: Optional[float]          # average of the 9 rubric scores (1-5)
     rubric_scores: dict             # per-criterion scores from the judge
     passed: bool                    # every criterion >= 4
+    best: dict                      # best-ranked version so far (story + its scores)
     revision_count: int
     # human-in-the-loop
     approved: Optional[bool]

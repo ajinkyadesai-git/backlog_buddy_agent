@@ -85,3 +85,27 @@ def test_critique_pass_rule():
     assert critique(4).passed
     one_low = critique(5).model_copy(update={"small": 3})
     assert not one_low.passed
+
+
+def test_cap_hands_over_best_version_not_last(monkeypatch):
+    """Scores get worse with each revision: the human should see the first draft."""
+    stories = iter([
+        STORY.model_copy(update={"title": "v0 draft"}),
+        STORY.model_copy(update={"title": "v1 worse"}),
+        STORY.model_copy(update={"title": "v2 worst"}),
+    ])
+    scores = iter([3, 2, 1])
+
+    def fake(system, user, schema):
+        if schema is ParsedTicket:
+            return PARSED
+        if schema is Story:
+            return next(stories)
+        return critique(next(scores))
+
+    monkeypatch.setattr(nodes, "structured", fake)
+    final = build_graph().invoke({"raw_report": "x"}, cfg())
+
+    assert final["revision_count"] == 2
+    assert final["draft_story"]["title"] == "v0 draft"
+    assert final["score"] == 3.0
