@@ -6,6 +6,8 @@ import anthropic
 from dotenv import load_dotenv
 from pydantic import BaseModel
 
+from graph.obs import record_usage
+
 load_dotenv()
 
 MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
@@ -35,6 +37,7 @@ def structured(system: str, user: str, schema: Type[T]) -> T:
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
     )
+    record_usage(resp.usage.input_tokens, resp.usage.output_tokens)
     if resp.stop_reason == "refusal":
         raise RuntimeError(f"Claude declined the request: {resp.stop_details}")
     if resp.parsed_output is None:

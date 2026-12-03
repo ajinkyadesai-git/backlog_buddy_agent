@@ -13,3 +13,4 @@ runs.csv
 .env
 .env
 .DS_Store
+logs/

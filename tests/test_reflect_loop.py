@@ -1,4 +1,6 @@
 """Offline tests for the reflect/revise loop. Claude is replaced by a fake, so no API key or cost."""
+import uuid
+
 import pytest
 
 import graph.nodes as nodes
@@ -13,6 +15,10 @@ STORY = Story(
     title="Fix 2FA", description="As a user...", acceptance_criteria=["Given a", "Given b"],
     estimate=3, labels=["bug"],
 )
+
+
+def cfg():
+    return {"configurable": {"thread_id": uuid.uuid4().hex}}
 
 
 def critique(score: int) -> Critique:
@@ -45,7 +51,7 @@ def test_loop_stops_at_revision_cap(fake_claude):
     calls, judge_scores = fake_claude
     judge_scores.extend([2, 2, 2])  # judge always fails
 
-    final = build_graph().invoke({"raw_report": "2fa broken on android"})
+    final = build_graph().invoke({"raw_report": "2fa broken on android"}, cfg())
 
     assert final["revision_count"] == nodes.MAX_REVISIONS == 2
     assert final["passed"] is False
@@ -57,7 +63,7 @@ def test_passing_draft_skips_revise(fake_claude):
     calls, judge_scores = fake_claude
     judge_scores.extend([5])
 
-    final = build_graph().invoke({"raw_report": "2fa broken on android"})
+    final = build_graph().invoke({"raw_report": "2fa broken on android"}, cfg())
 
     assert final["passed"] is True
     assert final["revision_count"] == 0
@@ -68,7 +74,7 @@ def test_fail_then_pass_revises_once(fake_claude):
     calls, judge_scores = fake_claude
     judge_scores.extend([3, 4])
 
-    final = build_graph().invoke({"raw_report": "2fa broken on android"})
+    final = build_graph().invoke({"raw_report": "2fa broken on android"}, cfg())
 
     assert final["passed"] is True
     assert final["revision_count"] == 1

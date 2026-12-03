@@ -105,3 +105,31 @@ def route_after_reflect(state: StoryState) -> str:
     if not state["passed"] and state.get("revision_count", 0) < MAX_REVISIONS:
         return "revise"
     return "done"
+
+
+def issue_body(state: StoryState) -> str:
+    s = state["draft_story"]
+    ac = "\n".join(f"- [ ] {c}" for c in s["acceptance_criteria"])
+    return (
+        f"{s['description']}\n\n### Acceptance criteria\n{ac}\n\n"
+        f"**Estimate:** {s['estimate']} points  \n"
+        f"**Rubric score:** {state.get('score')} / 5 "
+        f"({'pass' if state.get('passed') else 'below bar'}, {state.get('revision_count', 0)} revisions)\n\n"
+        "_Drafted by Backlog Buddy, approved by a human._"
+    )
+
+
+def create_issue(state: StoryState, config) -> dict:
+    """The only side-effecting node. Runs after the human-approval interrupt.
+
+    Dry run is the default: set configurable.dry_run=False to really call the GitHub API.
+    """
+    if not state.get("approved"):
+        return {"issue_url": None}
+    dry_run = (config.get("configurable") or {}).get("dry_run", True)
+    story = state["draft_story"]
+    if dry_run:
+        return {"issue_url": "DRY-RUN (no issue created)"}
+    from tools.github_api import create_issue as gh_create_issue
+    url = gh_create_issue(story["title"], issue_body(state), labels=story.get("labels"))
+    return {"issue_url": url}
