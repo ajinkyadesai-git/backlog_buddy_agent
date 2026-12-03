@@ -44,9 +44,10 @@ REVISE_SYS = (
     "works and follow the style guide."
 )
 MAX_REVISIONS = 2
-# The judge scores each story this many times and keeps the median per criterion,
-# so one unlucky sample cannot flip pass/fail. 1 = the old single-call judge.
-JUDGE_SAMPLES = int(os.getenv("JUDGE_SAMPLES", "3"))
+# How many times the judge scores each story; with more than 1 it keeps the median per
+# criterion, so one unlucky sample cannot flip pass/fail. Default 1 to keep cost down:
+# the anchored rubric gave most of the consistency gain. Set JUDGE_SAMPLES=3 for the median.
+JUDGE_SAMPLES = int(os.getenv("JUDGE_SAMPLES", "1"))
 RUBRIC = (ROOT / "docs" / "rubric.md").read_text(encoding="utf-8")
 
 _similar = None

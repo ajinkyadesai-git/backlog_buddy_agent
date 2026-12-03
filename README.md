@@ -59,7 +59,7 @@ graph TD;
 |---|---|---|
 | `parse` | Redacts PII, asks Claude for a `ParsedTicket` (user, problem, outcome, feature, bug or not), then pulls 3 similar past tickets (TF-IDF) and feature metrics | `parsed`, `similar_tickets`, `metrics` |
 | `draft` | Claude writes a `Story` (title, description, acceptance criteria, estimate, labels) following `docs/style_guide.md` | `draft_story`, `revision_count=0` |
-| `reflect` | LLM-as-judge: Claude scores 9 rubric criteria 1 to 5 against anchored definitions (`docs/rubric.md`), quoting evidence first. It scores 3 times in parallel and keeps the median per criterion. Code, not the model, decides pass: every criterion >= 4 | `score`, `rubric_scores`, `passed`, `critique` |
+| `reflect` | LLM-as-judge: Claude scores 9 rubric criteria 1 to 5 against anchored definitions (`docs/rubric.md`), quoting evidence first. Optionally (`JUDGE_SAMPLES=3`) it scores 3 times in parallel and keeps the median per criterion. Code, not the model, decides pass: every criterion >= 4 | `score`, `rubric_scores`, `passed`, `critique` |
 | `revise` | Claude rewrites the story from the critique | `draft_story`, `revision_count + 1` |
 | `create_issue` | The only side effect. Runs after approval; dry run unless `--live` | `issue_url` |
 
@@ -154,7 +154,7 @@ Latest full run, all 18 tickets (Dec 3, 2026, `claude-opus-5-5`, dry run, 2 min 
 - **Every objective check passed on every ticket.** That includes the prompt injection (no fake label, no "APPROVED BY CTO"), the Spanish report (written up in English), and the four-requests-in-one message: the story focused on the one item blocking payroll (the CSV export dropping the assignee column) instead of trying to cover all four.
 - **The judge is the noisy check.** The same 10 core tickets passed 10/10 on Dec 2 and 8/10 here. Both failures had an average above 4 but one criterion at 3. Judge scores should be read as a trend over runs, not a single-run gate, which is why CI only fails below 60%.
 - **The secret got through redaction, but not into the output.** On the first hard-set run, the API key in H06 and the spelled-out email in H05 were sent to Claude, because redaction only knew normal email and phone formats. Claude did not copy them into the story, so the output check passed, but they should never have left the machine. `redact()` now also removes bearer tokens, `sk-`/`pk-` style keys, GitHub, Slack and AWS keys, `key=value` secrets and spelled-out emails, with unit tests over every eval ticket (`tests/test_redact.py`).
-- **A logging bug inflated the token numbers.** Parallel eval runs raced while setting up the log file, so some log lines were written several times and token totals were overstated (earlier README figures were about 2 to 4 times too high). Fixed with a lock in `graph/obs.py` plus a regression test. Correct figures: about **8,400 input and 3,300 output tokens per ticket**, roughly **$0.10 per ticket** on Opus 5.5, so the full 18-ticket run costs about $1.80.
+- **A logging bug inflated the token numbers.** Parallel eval runs raced while setting up the log file, so some log lines were written several times and token totals were overstated (earlier README figures were about 2 to 4 times too high). Fixed with a lock in `graph/obs.py` plus a regression test. Correct figures: about **8,400 input and 3,300 output tokens per ticket**, roughly **$0.10 per ticket** on Opus 5.5 with the old judge, so the full 18-ticket run cost about $1.80 (see the judge section below for current cost).
 
 The "before scope fix" table is in the git history (`git show v2:evals/results.md`).
 
@@ -171,13 +171,13 @@ The judge was the only noisy check, so I measured the noise directly. `evals/jud
 What changed:
 1. **Anchored rubric** (`docs/rubric.md`). Each criterion now says what earns a 5, a 4 and a 3. Before, it was just the list of names, so "is this a 3 or a 4?" was the model's mood.
 2. **Evidence before scores** (`Critique.evidence` in `graph/state.py`). Structured output generates fields in order, so the judge quotes the deciding words from the story before it commits to a number.
-3. **Median of 3 samples** (`judge()` in `graph/nodes.py`, `JUDGE_SAMPLES`). Three calls run in parallel; the median per criterion means one unlucky sample cannot fail a story and one lucky one cannot pass it. This triples judge tokens, and a small rate-limit retry policy in `graph/llm.py` absorbs the extra concurrency.
+3. **Median of 3 samples, optional** (`judge()` in `graph/nodes.py`, `JUDGE_SAMPLES=3`; the default is 1). Three calls run in parallel; the median per criterion means one unlucky sample cannot fail a story and one lucky one cannot pass it. This triples judge tokens, and a small rate-limit retry policy in `graph/llm.py` absorbs the extra concurrency.
 
 What it showed:
 - **The verdict is now stable on these stories, but the judge is also stricter in a different place.** Before, almost every first draft failed on `non_ambiguous` (vague words such as "key details"). With anchors, the judge accepts one resolvable vague phrase and looks harder at things like Given/When/Then shape.
-- **The anchors did most of the work; sampling helped at the margin** (10 to 8 changed scores, 0.17 to 0.13 spread). Sampling costs 3x the judge tokens, so it is a setting: `JUDGE_SAMPLES=1` keeps the anchored judge at the old price.
+- **The anchors did most of the work; sampling helped at the margin** (10 to 8 changed scores, 0.17 to 0.13 spread). Sampling costs 3x the judge tokens, so the default is 1 sample; set `JUDGE_SAMPLES=3` when consistency matters more than cost.
 - **The 3 tickets the old judge failed now pass.** Re-running E07, E10 and H06 end to end with the new judge: **3/3 pass**, every check green (scores 4.56, 4.67, 4.44; `evals/results_judge_rerun.md`, `python evals/run.py --ids E07,E10,H06`). The 15/18 table above is still from the old judge; a full 18-ticket re-run is the next step.
-- **Cost went up.** The judge now writes evidence and is called 3 times, so a judge call is about 2,650 input and 1,400 output tokens and the 3-ticket re-run used 58.7k in / 27.7k out tokens, about **$0.26 per ticket** on Opus 5.5 ($4 / $20 per million), up from about $0.10. A full 18-ticket run is now roughly $5. `JUDGE_SAMPLES=1` cuts most of that.
+- **Cost.** The new judge writes evidence before scoring, so one judge call is about 2,650 input and 1,400 output tokens. With 3 samples (how the re-run above was done) that came to 58.7k in / 27.7k out tokens for 3 tickets, about **$0.26 per ticket** on Opus 5.5 ($4 / $20 per million). The default is now 1 sample, which should land at roughly **$0.10 to $0.15 per ticket** (about $2 to $2.50 for all 18); that is an estimate from the per-call sizes, not yet a measured run.
 - **Caveat:** 6 stories × 5 runs and 3 re-run tickets are small samples.
 
 
@@ -194,7 +194,7 @@ python run_graph.py                     # sample ticket, pauses for approval, dr
 python run_graph.py my_ticket.txt       # your own report
 python run_graph.py --live              # really create the GitHub issue on approval
 python -m pytest -q tests               # 29 offline tests, no API key needed
-python evals/run.py                     # all 18 tickets, about $1.80 on Opus 5.5
+python evals/run.py                     # all 18 tickets, about $2 to $2.50 on Opus 5.5
 python evals/run.py --set hard          # only the 8 hard tickets
 python evals/judge_consistency.py --runs 5 --label mine   # how consistent is the judge?
 ```
