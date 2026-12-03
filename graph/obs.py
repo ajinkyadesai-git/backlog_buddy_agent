@@ -6,6 +6,7 @@ set LANGSMITH_TRACING=true and LANGSMITH_API_KEY in .env and LangGraph sends tra
 import json
 import logging
 import pathlib
+import threading
 import time
 from contextvars import ContextVar
 
@@ -18,8 +19,15 @@ logger.setLevel(logging.INFO)
 logger.propagate = False
 
 
+_handler_lock = threading.Lock()
+
+
 def _ensure_handler():
-    if not any(isinstance(h, logging.FileHandler) for h in logger.handlers):
+    # Lock: parallel eval runs used to race here and add several handlers,
+    # which wrote every log line (and its token counts) more than once.
+    with _handler_lock:
+        if any(isinstance(h, logging.FileHandler) for h in logger.handlers):
+            return
         LOG_DIR.mkdir(exist_ok=True)
         h = logging.FileHandler(LOG_DIR / "nodes.jsonl", encoding="utf-8")
         h.setFormatter(logging.Formatter("%(message)s"))

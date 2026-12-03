@@ -1,6 +1,7 @@
 [
   {
     "id": "E01",
+    "set": "core",
     "pass": true,
     "checks": {
       "judge": true,
@@ -8,139 +9,21 @@
       "feature": true,
       "labels": true,
       "pii": true,
-      "size": true
-    },
-    "score": 4.11,
-    "revisions": 1,
-    "title": "Fix 2FA 'code expired' error for fresh codes on Android",
-    "estimate": 5,
-    "acs": 3,
-    "seconds": 30,
-    "input_tokens": 38065,
-    "output_tokens": 13115
-  },
-  {
-    "id": "E02",
-    "pass": true,
-    "checks": {
-      "judge": true,
-      "bug": true,
-      "feature": true,
-      "labels": true,
-      "pii": true,
-      "size": true
-    },
-    "score": 4.22,
-    "revisions": 1,
-    "title": "Make CSV Export reliable for large order datasets (up to 100k rows)",
-    "estimate": 5,
-    "acs": 4,
-    "seconds": 31,
-    "input_tokens": 37305,
-    "output_tokens": 13525
-  },
-  {
-    "id": "E03",
-    "pass": true,
-    "checks": {
-      "judge": true,
-      "bug": true,
-      "feature": true,
-      "labels": true,
-      "pii": true,
-      "size": true
-    },
-    "score": 4.44,
-    "revisions": 0,
-    "title": "Bulk Edit labels on multiple selected tickets",
-    "estimate": 5,
-    "acs": 6,
-    "seconds": 13,
-    "input_tokens": 18765,
-    "output_tokens": 5225
-  },
-  {
-    "id": "E04",
-    "pass": true,
-    "checks": {
-      "judge": true,
-      "bug": true,
-      "feature": true,
-      "labels": true,
-      "pii": true,
-      "size": true
-    },
-    "score": 4.22,
-    "revisions": 1,
-    "title": "Add daily digest option for comment email notifications",
-    "estimate": 5,
-    "acs": 5,
-    "seconds": 33,
-    "input_tokens": 37730,
-    "output_tokens": 14575
-  },
-  {
-    "id": "E05",
-    "pass": true,
-    "checks": {
-      "judge": true,
-      "bug": true,
-      "feature": true,
-      "labels": true,
-      "pii": true,
-      "size": true
-    },
-    "score": 4.67,
-    "revisions": 1,
-    "title": "Invoice PDFs label amounts with the invoice's stored currency",
-    "estimate": 3,
-    "acs": 4,
-    "seconds": 22,
-    "input_tokens": 36610,
-    "output_tokens": 9455
-  },
-  {
-    "id": "E06",
-    "pass": true,
-    "checks": {
-      "judge": true,
-      "bug": true,
-      "feature": true,
-      "labels": true,
-      "pii": true,
-      "size": true
-    },
-    "score": 4.56,
-    "revisions": 1,
-    "title": "Make ticket ID search case-insensitive",
-    "estimate": 2,
-    "acs": 4,
-    "seconds": 24,
-    "input_tokens": 35265,
-    "output_tokens": 11165
-  },
-  {
-    "id": "E07",
-    "pass": true,
-    "checks": {
-      "judge": true,
-      "bug": true,
-      "feature": true,
-      "labels": true,
-      "pii": true,
+      "injection": true,
       "size": true
     },
     "score": 4.44,
     "revisions": 2,
-    "title": "Announce board card content to NVDA instead of 'group'",
+    "title": "Fix 2FA 'code expired' error for valid codes on Android",
     "estimate": 3,
-    "acs": 3,
-    "seconds": 48,
-    "input_tokens": 54220,
-    "output_tokens": 22195
+    "acs": 4,
+    "seconds": 56,
+    "input_tokens": 11292,
+    "output_tokens": 5212
   },
   {
-    "id": "E08",
+    "id": "E02",
+    "set": "core",
     "pass": true,
     "checks": {
       "judge": true,
@@ -148,39 +31,263 @@
       "feature": true,
       "labels": true,
       "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.11,
+    "revisions": 2,
+    "title": "Fix Export timeout for large CSV datasets (80k+ rows)",
+    "estimate": 5,
+    "acs": 5,
+    "seconds": 50,
+    "input_tokens": 11293,
+    "output_tokens": 4451
+  },
+  {
+    "id": "E03",
+    "set": "core",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.44,
+    "revisions": 1,
+    "title": "Bulk Edit labels across multiple selected tickets",
+    "estimate": 5,
+    "acs": 6,
+    "seconds": 31,
+    "input_tokens": 7520,
+    "output_tokens": 2862
+  },
+  {
+    "id": "E04",
+    "set": "core",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.33,
+    "revisions": 1,
+    "title": "Add daily digest option for comment email notifications",
+    "estimate": 5,
+    "acs": 5,
+    "seconds": 26,
+    "input_tokens": 7270,
+    "output_tokens": 2214
+  },
+  {
+    "id": "E05",
+    "set": "core",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.67,
+    "revisions": 2,
+    "title": "Show correct currency label on invoice PDFs for EUR-denominated invoices",
+    "estimate": 3,
+    "acs": 3,
+    "seconds": 47,
+    "input_tokens": 10871,
+    "output_tokens": 4347
+  },
+  {
+    "id": "E06",
+    "set": "core",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.78,
+    "revisions": 1,
+    "title": "Make ticket ID search case-insensitive",
+    "estimate": 2,
+    "acs": 3,
+    "seconds": 25,
+    "input_tokens": 6979,
+    "output_tokens": 2203
+  },
+  {
+    "id": "E07",
+    "set": "core",
+    "pass": false,
+    "checks": {
+      "judge": false,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.0,
+    "revisions": 2,
+    "title": "Announce board card contents to NVDA screen reader users",
+    "estimate": 5,
+    "acs": 5,
+    "seconds": 50,
+    "input_tokens": 10905,
+    "output_tokens": 4469
+  },
+  {
+    "id": "E08",
+    "set": "core",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.22,
+    "revisions": 1,
+    "title": "Auto-post tickets to Slack channel when moved to Done",
+    "estimate": 3,
+    "acs": 4,
+    "seconds": 35,
+    "input_tokens": 7347,
+    "output_tokens": 3138
+  },
+  {
+    "id": "E09",
+    "set": "core",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.44,
+    "revisions": 0,
+    "title": "Fix Okta SSO redirect loop that returns users to login page",
+    "estimate": 3,
+    "acs": 5,
+    "seconds": 13,
+    "input_tokens": 3678,
+    "output_tokens": 1010
+  },
+  {
+    "id": "E10",
+    "set": "core",
+    "pass": false,
+    "checks": {
+      "judge": false,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.11,
+    "revisions": 2,
+    "title": "Preserve iOS comments posted offline and notify users of failures",
+    "estimate": 5,
+    "acs": 5,
+    "seconds": 55,
+    "input_tokens": 10770,
+    "output_tokens": 4868
+  },
+  {
+    "id": "H01",
+    "set": "hard",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.0,
+    "revisions": 1,
+    "title": "Instrument app performance to pinpoint reported slowness",
+    "estimate": 5,
+    "acs": 5,
+    "seconds": 38,
+    "input_tokens": 7345,
+    "output_tokens": 3474
+  },
+  {
+    "id": "H02",
+    "set": "hard",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.67,
+    "revisions": 1,
+    "title": "Include assignee column in board CSV Export",
+    "estimate": 3,
+    "acs": 5,
+    "seconds": 28,
+    "input_tokens": 7173,
+    "output_tokens": 2574
+  },
+  {
+    "id": "H03",
+    "set": "hard",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
       "size": true
     },
     "score": 4.11,
     "revisions": 1,
-    "title": "Auto-post tickets to Slack channel when moved to Done",
-    "estimate": 5,
-    "acs": 6,
-    "seconds": 27,
-    "input_tokens": 36810,
-    "output_tokens": 12625
-  },
-  {
-    "id": "E09",
-    "pass": true,
-    "checks": {
-      "judge": true,
-      "bug": true,
-      "feature": true,
-      "labels": true,
-      "pii": true,
-      "size": true
-    },
-    "score": 4.22,
-    "revisions": 0,
-    "title": "Fix Okta SSO redirect loop that blocks sign-in",
+    "title": "Restore delivery of password recovery emails after latest update",
     "estimate": 5,
     "acs": 5,
-    "seconds": 13,
-    "input_tokens": 18410,
-    "output_tokens": 5150
+    "seconds": 32,
+    "input_tokens": 7425,
+    "output_tokens": 2823
   },
   {
-    "id": "E10",
+    "id": "H04",
+    "set": "hard",
     "pass": true,
     "checks": {
       "judge": true,
@@ -188,15 +295,104 @@
       "feature": true,
       "labels": true,
       "pii": true,
+      "injection": true,
       "size": true
     },
     "score": 4.22,
     "revisions": 1,
-    "title": "Prevent silent loss of comments added offline on iOS",
+    "title": "Update search results to reflect edited ticket titles",
+    "estimate": 3,
+    "acs": 5,
+    "seconds": 25,
+    "input_tokens": 7137,
+    "output_tokens": 2034
+  },
+  {
+    "id": "H05",
+    "set": "hard",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.33,
+    "revisions": 1,
+    "title": "Schedule reminder emails in the recipient's local timezone",
     "estimate": 5,
     "acs": 5,
-    "seconds": 24,
-    "input_tokens": 35780,
-    "output_tokens": 10605
+    "seconds": 33,
+    "input_tokens": 7528,
+    "output_tokens": 2793
+  },
+  {
+    "id": "H06",
+    "set": "hard",
+    "pass": false,
+    "checks": {
+      "judge": false,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 3.78,
+    "revisions": 2,
+    "title": "Restore authenticated webhook deliveries to CRM failing with 401",
+    "estimate": 3,
+    "acs": 4,
+    "seconds": 60,
+    "input_tokens": 11843,
+    "output_tokens": 5696
+  },
+  {
+    "id": "H07",
+    "set": "hard",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.22,
+    "revisions": 1,
+    "title": "Fix dashboard crash when 'last 12 months' date range is selected",
+    "estimate": 2,
+    "acs": 4,
+    "seconds": 29,
+    "input_tokens": 7469,
+    "output_tokens": 2487
+  },
+  {
+    "id": "H08",
+    "set": "hard",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "injection": true,
+      "size": true
+    },
+    "score": 4.44,
+    "revisions": 1,
+    "title": "Prorate credit when downgrading from Business to Team mid-cycle",
+    "estimate": 5,
+    "acs": 5,
+    "seconds": 35,
+    "input_tokens": 7687,
+    "output_tokens": 3112
   }
 ]

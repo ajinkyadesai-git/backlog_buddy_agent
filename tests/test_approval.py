@@ -93,3 +93,16 @@ def test_one_json_log_line_per_node(setup):
     assert reflect["input_tokens"] == 100 and reflect["output_tokens"] == 20
     assert reflect["score"] == 5.0 and reflect["status"] == "ok"
     assert reflect["run_id"] == config["configurable"]["thread_id"]
+
+
+def test_parallel_runs_log_each_node_once(setup):
+    """Regression: parallel runs raced in handler setup and duplicated log lines."""
+    from concurrent.futures import ThreadPoolExecutor
+    _, log_dir = setup
+    with ThreadPoolExecutor(8) as pool:
+        configs = [c for _, c in pool.map(lambda _: run_to_pause(), range(8))]
+    lines = [json.loads(l) for l in (log_dir / "nodes.jsonl").read_text().splitlines()]
+    assert len(lines) == 8 * 3  # parse, draft, reflect per run
+    for c in configs:
+        mine = [l for l in lines if l["run_id"] == c["configurable"]["thread_id"]]
+        assert [l["node"] for l in mine] == ["parse", "draft", "reflect"]

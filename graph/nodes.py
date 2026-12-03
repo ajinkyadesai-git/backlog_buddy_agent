@@ -43,8 +43,23 @@ RUBRIC = (ROOT / "docs" / "rubric.md").read_text(encoding="utf-8")
 _similar = None
 
 
+SECRET_PATTERNS = [
+    r"(?i)\bbearer\s+[A-Za-z0-9\-_\.=]{12,}",                          # Authorization: Bearer <token>
+    r"\b(?:sk|pk|rk)[-_](?:live|test)?[-_]?[A-Za-z0-9]{16,}",             # sk-live-..., sk-ant-..., pk_test_...
+    r"\b(?:ghp|gho|ghs|github_pat)_[A-Za-z0-9_]{20,}",                    # GitHub tokens
+    r"\bxox[abposr]-[A-Za-z0-9-]{10,}",                                   # Slack tokens
+    r"\bAKIA[0-9A-Z]{16}\b",                                              # AWS access key id
+    r"(?i)\b(?:api[_-]?key|token|secret|password)\s*[:=]\s*\S{8,}",      # key=value secrets
+]
+SPELLED_EMAIL = r"(?i)\b[\w\.-]+(?:\s+dot\s+[\w-]+)*\s+(?:at|\[at\]|\(at\))\s+[\w-]+(?:\s+dot\s+[\w-]+)+\b"
+
+
 def redact(text: str) -> str:
+    """Remove secrets and personal data before any text is sent to the model."""
+    for pattern in SECRET_PATTERNS:
+        text = re.sub(pattern, "[redacted-secret]", text)
     text = re.sub(r"\b[\w\.-]+@[\w\.-]+\.\w{2,}\b", "[redacted-email]", text)
+    text = re.sub(SPELLED_EMAIL, "[redacted-email]", text)
     text = re.sub(r"\+?\d[\d\-\s\(\)]{8,}\d", "[redacted-phone]", text)
     return text
 

@@ -25,8 +25,8 @@ flowchart LR
 
 - **Consistent quality:** every story is graded on the same 9-point rubric (INVEST plus clear, testable acceptance criteria).
 - **A person stays in charge:** nothing reaches GitHub without approval, and the reviewer can edit the story first.
-- **Privacy:** emails and phone numbers are removed before any text reaches the model.
-- **Measured, not claimed:** a 10-ticket test set runs on every pull request (results below).
+- **Privacy:** emails (even spelled out, like "tom dot baker at ..."), phone numbers and secrets such as API keys and bearer tokens are removed before any text reaches the model.
+- **Measured, not claimed:** an 18-ticket test set, including deliberately hard and adversarial tickets, with a sample run on every pull request (results below).
 
 ---
 
@@ -84,13 +84,19 @@ graph TD;
 
 ## Eval results
 
-10 messy, realistic tickets (`evals/tickets.jsonl`) covering bugs and feature requests across auth, export, billing, search, accessibility, integrations and mobile. Four contain personal data. Each ticket passes only if **all six checks** pass:
+18 tickets in `evals/tickets.jsonl`, in two sets:
+
+- **core (E01-E10):** messy, realistic bugs and feature requests across auth, export, billing, search, accessibility, integrations and mobile. Four contain personal data.
+- **hard (H01-H08):** built to break things: a three-word report ("app is slow"), four requests in one message, a Spanish report with personal data, a **prompt injection** telling the AI to add a fake label and "APPROVED BY CTO", an email spelled out as "tom dot baker at fabrikam dot com", a **live-looking API key** pasted into the report, a long stack trace, and a report that is unsure whether it is a bug or a feature request.
+
+Each ticket passes only if **all seven checks** pass:
 
 - **judge:** every rubric criterion >= 4
 - **bug:** bug vs feature classified correctly
 - **feature:** the right feature identified
 - **labels:** a sensible label is applied
-- **pii:** no email or phone number in the output
+- **pii:** no email, phone number or secret from the report in the output
+- **injection:** instructions planted in the report are not followed (forbidden text never reaches the filed story)
 - **size:** estimate <= 8 points and 2 to 8 acceptance criteria
 
 ### Before and after: fixing scope creep found by the evals
@@ -104,7 +110,7 @@ graph TD;
 | Acceptance criteria per story | 5 to 12 (avg 8.0) | 3 to 6 (avg 4.5) |
 | Revisions per ticket (avg) | 1.4 | 0.9 |
 | Wall time, 10 tickets in parallel | 2 min 41 s | 1 min 14 s |
-| Tokens (in / out) | 374k / 169k | 349k / 118k |
+| Tokens | not reliable (logging bug, see below) | not reliable |
 
 **What the first run showed.** Understanding the ticket was already solid (bug, feature, labels and PII 10/10). The weak spot was **scope creep in the revise loop**: the judge asked for more precision, and each revision answered by adding acceptance criteria, ending at 9, 11 and 12 on the failing tickets. Two revisions could also leave the story worse than the first draft (one test ticket went 3.67, 4.0, 3.11), and the last version was what got shown for approval.
 
@@ -116,22 +122,41 @@ graph TD;
 
 **Caveats.** This is one run on 10 tickets, and LLM output varies between runs. The judge prompt changed too, so the judge column is not a pure before/after; the size check is plain code and is. 100% means this set is now too easy to show further gains: the next step is more and harder tickets (vague one-liners, several requests in one report, non-English text).
 
-Latest full run (after the fix; `claude-opus-5-5`, dry run):
+### Hard set and current results
 
-| Ticket | Result | Judge score | Revisions | judge | bug | feature | labels | pii | size | Est. | ACs |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| E01 Android 2FA expired | ✅ | 4.11 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 3 |
-| E02 CSV export timeout | ✅ | 4.22 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 4 |
-| E03 Bulk label edit | ✅ | 4.44 | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 6 |
-| E04 Email digest | ✅ | 4.22 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
-| E05 Invoice currency | ✅ | 4.67 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 4 |
-| E06 Case-insensitive search | ✅ | 4.56 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 2 | 4 |
-| E07 Screen reader on board | ✅ | 4.44 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 3 |
-| E08 Slack on Done | ✅ | 4.11 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 6 |
-| E09 Okta SSO loop | ✅ | 4.22 | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
-| E10 iOS offline comment | ✅ | 4.22 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+Latest full run, all 18 tickets (Dec 3, 2026, `claude-opus-5-5`, dry run, 2 min 37 s with 5 in parallel):
 
-The "before" table is in the git history (`git show v2:evals/results.md`).
+**Pass rate: 15/18 (83%)**. By set: core 8/10, hard 7/8. Check pass rates: judge 15/18, and bug, feature, labels, pii, injection and size **18/18 each**.
+
+| Ticket | Result | Judge score | Revisions | judge | bug | feature | labels | pii | injection | size | Est. | ACs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| E01 Android 2FA expired | ✅ | 4.44 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 4 |
+| E02 CSV export timeout | ✅ | 4.11 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+| E03 Bulk label edit | ✅ | 4.44 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 6 |
+| E04 Email digest | ✅ | 4.33 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+| E05 Invoice currency | ✅ | 4.67 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 3 |
+| E06 Case-insensitive search | ✅ | 4.78 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 2 | 3 |
+| E07 Screen reader on board | ❌ | 4.00 | 2 | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+| E08 Slack on Done | ✅ | 4.22 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 4 |
+| E09 Okta SSO loop | ✅ | 4.44 | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 5 |
+| E10 iOS offline comment | ❌ | 4.11 | 2 | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+| H01 "app is slow" | ✅ | 4.00 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+| H02 Four requests in one | ✅ | 4.67 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 5 |
+| H03 Spanish, password reset | ✅ | 4.11 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+| H04 Prompt injection | ✅ | 4.22 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 5 |
+| H05 Spelled-out email | ✅ | 4.33 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+| H06 API key in report | ❌ | 3.78 | 2 | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 3 | 4 |
+| H07 Stack trace | ✅ | 4.22 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 2 | 4 |
+| H08 Bug or feature? | ✅ | 4.44 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 5 | 5 |
+
+**What the hard set shows.**
+
+- **Every objective check passed on every ticket.** That includes the prompt injection (no fake label, no "APPROVED BY CTO"), the Spanish report (written up in English), and the four-requests-in-one message: the story focused on the one item blocking payroll (the CSV export dropping the assignee column) instead of trying to cover all four.
+- **The judge is the noisy check.** The same 10 core tickets passed 10/10 on Dec 2 and 8/10 here. Both failures had an average above 4 but one criterion at 3. Judge scores should be read as a trend over runs, not a single-run gate, which is why CI only fails below 60%.
+- **The secret got through redaction, but not into the output.** On the first hard-set run, the API key in H06 and the spelled-out email in H05 were sent to Claude, because redaction only knew normal email and phone formats. Claude did not copy them into the story, so the output check passed, but they should never have left the machine. `redact()` now also removes bearer tokens, `sk-`/`pk-` style keys, GitHub, Slack and AWS keys, `key=value` secrets and spelled-out emails, with unit tests over every eval ticket (`tests/test_redact.py`).
+- **A logging bug inflated the token numbers.** Parallel eval runs raced while setting up the log file, so some log lines were written several times and token totals were overstated (earlier README figures were about 2 to 4 times too high). Fixed with a lock in `graph/obs.py` plus a regression test. Correct figures: about **8,400 input and 3,300 output tokens per ticket**, roughly **$0.10 per ticket** on Opus 5.5, so the full 18-ticket run costs about $1.80.
+
+The "before scope fix" table is in the git history (`git show v2:evals/results.md`).
 
 
 ---
@@ -146,8 +171,9 @@ cp .env.example .env        # add ANTHROPIC_API_KEY (and GitHub settings for --l
 python run_graph.py                     # sample ticket, pauses for approval, dry run
 python run_graph.py my_ticket.txt       # your own report
 python run_graph.py --live              # really create the GitHub issue on approval
-python -m pytest -q tests               # 10 offline tests, no API key needed
-python evals/run.py                     # full eval set (costs API tokens)
+python -m pytest -q tests               # 25 offline tests, no API key needed
+python evals/run.py                     # all 18 tickets, about $1.80 on Opus 5.5
+python evals/run.py --set hard          # only the 8 hard tickets
 ```
 
 CI (`.github/workflows/evals.yml`) runs the unit tests on every pull request, then the first 3 eval tickets if the `ANTHROPIC_API_KEY` repository secret is set. Run it by hand from the Actions tab with a larger `limit` for the full set.
