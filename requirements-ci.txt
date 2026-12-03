@@ -1,0 +1,10 @@
+# Minimal deps for tests and evals in CI (no Streamlit UI)
+anthropic==2.16.0
+langgraph==1.2.25
+pydantic==2.14.4
+python-dotenv==1.0.1
+requests==2.32.3
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.5.1
+pytest==9.2.0

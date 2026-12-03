@@ -1,0 +1,202 @@
+[
+  {
+    "id": "E01",
+    "pass": false,
+    "checks": {
+      "judge": false,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": true
+    },
+    "score": 4.11,
+    "revisions": 2,
+    "title": "Fix 2FA codes rejected as expired on Android",
+    "estimate": 5,
+    "acs": 7,
+    "seconds": 60,
+    "input_tokens": 48476,
+    "output_tokens": 22872
+  },
+  {
+    "id": "E02",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": true
+    },
+    "score": 4.11,
+    "revisions": 1,
+    "title": "Fix CSV Export timeout for large datasets up to 250k rows",
+    "estimate": 5,
+    "acs": 5,
+    "seconds": 33,
+    "input_tokens": 30464,
+    "output_tokens": 11732
+  },
+  {
+    "id": "E03",
+    "pass": false,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": false
+    },
+    "score": 4.56,
+    "revisions": 1,
+    "title": "Bulk Edit: add or remove labels on selected tickets",
+    "estimate": 5,
+    "acs": 9,
+    "seconds": 41,
+    "input_tokens": 32412,
+    "output_tokens": 15448
+  },
+  {
+    "id": "E04",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": true
+    },
+    "score": 4.22,
+    "revisions": 2,
+    "title": "Add Daily digest option for comment emails with 08:00 scheduled send",
+    "estimate": 5,
+    "acs": 8,
+    "seconds": 48,
+    "input_tokens": 46344,
+    "output_tokens": 17924
+  },
+  {
+    "id": "E05",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": true
+    },
+    "score": 4.33,
+    "revisions": 1,
+    "title": "Fix Invoice PDF currency label to use the invoice's stored currency",
+    "estimate": 3,
+    "acs": 6,
+    "seconds": 31,
+    "input_tokens": 29604,
+    "output_tokens": 11340
+  },
+  {
+    "id": "E06",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": true
+    },
+    "score": 4.78,
+    "revisions": 1,
+    "title": "Make ticket ID search case-insensitive",
+    "estimate": 2,
+    "acs": 8,
+    "seconds": 32,
+    "input_tokens": 28188,
+    "output_tokens": 12020
+  },
+  {
+    "id": "E07",
+    "pass": false,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": false
+    },
+    "score": 4.44,
+    "revisions": 2,
+    "title": "Fix NVDA announcing only 'group' for cards on Board View",
+    "estimate": 5,
+    "acs": 11,
+    "seconds": 58,
+    "input_tokens": 46992,
+    "output_tokens": 21784
+  },
+  {
+    "id": "E08",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": true
+    },
+    "score": 4.33,
+    "revisions": 1,
+    "title": "Post Slack notification when a ticket moves to Done",
+    "estimate": 5,
+    "acs": 8,
+    "seconds": 27,
+    "input_tokens": 28976,
+    "output_tokens": 8920
+  },
+  {
+    "id": "E09",
+    "pass": true,
+    "checks": {
+      "judge": true,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": true
+    },
+    "score": 4.44,
+    "revisions": 1,
+    "title": "Fix Okta SSO login redirect loop introduced in latest release",
+    "estimate": 5,
+    "acs": 6,
+    "seconds": 27,
+    "input_tokens": 29320,
+    "output_tokens": 9420
+  },
+  {
+    "id": "E10",
+    "pass": false,
+    "checks": {
+      "judge": false,
+      "bug": true,
+      "feature": true,
+      "labels": true,
+      "pii": true,
+      "size": false
+    },
+    "score": 4.0,
+    "revisions": 2,
+    "title": "Save unsent iOS comments on device with manual Retry (Part 1 of 2)",
+    "estimate": 5,
+    "acs": 12,
+    "seconds": 98,
+    "input_tokens": 52760,
+    "output_tokens": 37456
+  }
+]
