@@ -1,4 +1,4 @@
-"""Backlog Buddy demo UI: runs the LangGraph graph and shows it working.
+"""SprintPilot demo UI: runs the LangGraph graph and shows it working.
 
     streamlit run app/graph_ui.py
 
@@ -35,7 +35,7 @@ from graph.build import build_graph
 from graph.state import RUBRIC_CRITERIA, PASS_THRESHOLD
 from run_graph import SAMPLE
 
-st.set_page_config(page_title="Backlog Buddy: LangGraph demo", layout="wide")
+st.set_page_config(page_title="SprintPilot: LangGraph demo", layout="wide")
 
 NODE_TITLES = {
     "parse": "extract facts, find similar tickets and metrics",
@@ -224,7 +224,7 @@ def resume(decision):
 
 
 # ---------- page ----------
-st.title("Backlog Buddy: messy ticket → approved user story")
+st.title("SprintPilot: messy ticket → approved user story")
 st.caption("A LangGraph StateGraph: parse → draft → reflect ⇄ revise (max 2) → ⏸ human approval → create_issue")
 
 left, right = st.columns([1, 1])

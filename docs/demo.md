@@ -4,7 +4,7 @@ Setup before the call: terminal in `~/backlog-buddy` with the venv active, `.env
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00-0:45 | README, business flow diagram | "PMs get tickets in every shape. Backlog Buddy turns a messy report into a sprint-ready story, checks itself against the team rubric, and only files it after a person approves." |
+| 0:00-0:45 | README, business flow diagram | "PMs get tickets in every shape. SprintPilot turns a messy report into a sprint-ready story, checks itself against the team rubric, and only files it after a person approves." |
 | 0:45-1:30 | README, technical diagram | "It's a LangGraph StateGraph: typed state, five nodes, a reflect/revise loop capped at two rewrites, and an interrupt before the only step that touches GitHub." |
 | 1:30-3:15 | `streamlit run app/graph_ui.py` (or `python run_graph.py`) | In the UI: click **Run the graph** and watch the diagram light up; open the first `reflect` step to show the failing rubric scores and critique, then the `revise` step with `revision_count = 1`; the graph **pauses** (orange node) and you click **Approve**. In the CLI: Point out: emails and phone numbers never reach the model; nodes print as they finish; the loop may revise; the graph **pauses** before `create_issue` and shows the story with its judge score. Type `e` to edit the estimate, then save: "the human's edit is what gets filed." |
 | 3:15-3:45 | Second pane: `logs/nodes.jsonl` | "Every node writes a JSON line: time, tokens, score. Same data LangSmith would trace." |

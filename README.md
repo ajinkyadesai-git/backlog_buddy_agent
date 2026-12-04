@@ -1,16 +1,18 @@
-# Backlog Buddy v2
+# SprintPilot
 
-Turns a messy bug report or feature request into a sprint-ready user story, checks its own work against a rubric, and files a GitHub issue only after a person approves it.
+An agent that turns messy tickets raised by testers or IT into sprint-ready user stories. It checks its own work with an LLM judge against a rubric, and files a GitHub issue only after a PM or manager approves it.
+
+_Formerly Backlog Buddy._
 
 Built with **LangGraph** and **Claude**. A Streamlit demo UI (`app/graph_ui.py`) runs the graph and shows it live. The v1 Streamlit app is kept on the [`v1` branch](../../tree/v1) for comparison.
 
-**Try it online:** [backlog-buddy-agent.streamlit.app](https://backlog-buddy-agent.streamlit.app) (offline demo mode: free, no sign-in; the app may take 30 seconds to wake up if nobody has used it recently).
+**Try it online:** [sprintpilot-agent.streamlit.app](https://sprintpilot-agent.streamlit.app) (offline demo mode: free, no sign-in; the app may take 30 seconds to wake up if nobody has used it recently).
 
 ---
 
 ## In plain words (for business readers)
 
-Product teams get requests in every shape: angry emails, Slack messages, one-line bug reports. Turning each one into a clean, estimated ticket takes a PM 10 to 20 minutes. Backlog Buddy does the first draft in about a minute:
+Product teams get requests in every shape: angry emails, Slack messages, one-line bug reports. Turning each one into a clean, estimated ticket takes a PM 10 to 20 minutes. SprintPilot does the first draft in about a minute:
 
 ```mermaid
 flowchart LR

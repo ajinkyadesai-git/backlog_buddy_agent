@@ -8,7 +8,7 @@ from tools.github_api import create_issue
 from app.agent import plan, draft, reflect, revise, validate_story, read_text
 
 load_dotenv()
-st.set_page_config(page_title="Backlog Buddy (Agentic)", layout="wide")
+st.set_page_config(page_title="SprintPilot (Agentic)", layout="wide")
 
 # ---- Sidebar: Config ---------------------------------------------------------
 with st.sidebar:
@@ -23,7 +23,7 @@ with st.sidebar:
     rubric = read_text("docs/rubric.md") if Path("docs/rubric.md").exists() else ""
 
 # ---- Header ------------------------------------------------------------------
-st.title("Backlog Buddy — Agentic Copilot (GitHub Issues)")
+st.title("SprintPilot — Agentic Copilot (GitHub Issues)")
 
 # ---- Ticket input ------------------------------------------------------------
 st.subheader("1) Paste a new ticket")

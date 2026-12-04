@@ -1,4 +1,4 @@
-"""Backlog Buddy CLI: messy ticket in, approved GitHub issue out.
+"""SprintPilot CLI: messy ticket in, approved GitHub issue out.
 
     python run_graph.py                        # sample ticket, dry run (no issue created)
     python run_graph.py path/to/ticket.txt     # your own report

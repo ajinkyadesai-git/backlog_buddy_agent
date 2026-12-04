@@ -138,7 +138,7 @@ def main():
     (ROOT / "evals" / "results.json").write_text(json.dumps(results, indent=2))
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-            f.write("## Backlog Buddy evals\n\n" + md + "\n")
+            f.write("## SprintPilot evals\n\n" + md + "\n")
 
     rate = sum(r["pass"] for r in results) / len(results)
     sys.exit(0 if rate >= args.min_pass else 1)

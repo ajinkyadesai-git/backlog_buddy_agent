@@ -186,7 +186,7 @@ def issue_body(state: StoryState) -> str:
         f"**Estimate:** {s['estimate']} points  \n"
         f"**Rubric score:** {state.get('score')} / 5 "
         f"({'pass' if state.get('passed') else 'below bar'}, {state.get('revision_count', 0)} revisions)\n\n"
-        "_Drafted by Backlog Buddy, approved by a human._"
+        "_Drafted by SprintPilot, approved by a human._"
     )
 
 
