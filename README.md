@@ -2,7 +2,7 @@
 
 Turns a messy bug report or feature request into a sprint-ready user story, checks its own work against a rubric, and files a GitHub issue only after a person approves it.
 
-Built with **LangGraph** and **Claude**. The v1 Streamlit app is kept on the [`v1` branch](../../tree/v1) for comparison.
+Built with **LangGraph** and **Claude**. A Streamlit demo UI (`app/graph_ui.py`) runs the graph and shows it live. The v1 Streamlit app is kept on the [`v1` branch](../../tree/v1) for comparison.
 
 ---
 
@@ -190,14 +190,28 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env        # add ANTHROPIC_API_KEY (and GitHub settings for --live)
 
+streamlit run app/graph_ui.py           # demo UI: live graph diagram, judge scores, Approve button
 python run_graph.py                     # sample ticket, pauses for approval, dry run
 python run_graph.py my_ticket.txt       # your own report
 python run_graph.py --live              # really create the GitHub issue on approval
-python -m pytest -q tests               # 29 offline tests, no API key needed
+python -m pytest -q tests               # 30 offline tests, no API key needed
 python evals/run.py                     # all 18 tickets, about $2 to $2.50 on Opus 5.5
 python evals/run.py --set hard          # only the 8 hard tickets
 python evals/judge_consistency.py --runs 5 --label mine   # how consistent is the judge?
 ```
+
+### Demo UI
+
+`streamlit run app/graph_ui.py` opens a page that runs the real compiled graph:
+
+![Demo UI: the graph paused for approval after one revise loop](docs/ui_demo.png)
+
+- **The graph**: drawn from `graph.get_graph()`, so it can't drift from the code. Nodes turn green as they run, the loop count shows on `reflect` (x2), and `create_issue` turns orange while the graph waits for a person.
+- **Each step** as it finishes: parsed ticket and tool context, the draft, the judge's 9 rubric scores with PASS/FAIL and critique, and `revision_count` on every rewrite.
+- **Human in the loop**: the graph stops at `interrupt_before=["create_issue"]`. Edit the title or estimate, then **Approve** (dry run by default) or **Reject**.
+- **Under the hood**: the checkpoint history, the full state, the node's JSON log lines and the Mermaid source.
+
+The sidebar picks **Offline demo** (default: Claude is swapped for canned answers in `app/offline_llm.py`, free and no API key, the first draft fails the judge and the revision passes) or **Live Claude API** (about 10 cents a ticket). Untick **Dry run** to create a real issue.
 
 CI (`.github/workflows/evals.yml`) runs the unit tests on every pull request, then the first 3 eval tickets if the `ANTHROPIC_API_KEY` repository secret is set. Run it by hand from the Actions tab with a larger `limit` for the full set.
 
@@ -210,6 +224,7 @@ graph/build.py     graph wiring, checkpointer, interrupt
 graph/llm.py       one Claude call -> one validated Pydantic object
 graph/obs.py       per-node JSON logging (timing, tokens, score)
 run_graph.py       CLI: run, pause, approve / edit / reject, resume
+app/graph_ui.py    Streamlit demo UI for the graph (offline mode in app/offline_llm.py)
 tools/             v1 tools reused: similar tickets (TF-IDF), metrics, GitHub API
 evals/             tickets.jsonl, run.py, latest results, judge consistency test
 tests/             offline tests for the loop, interrupt and logging
