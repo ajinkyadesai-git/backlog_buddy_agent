@@ -3,3 +3,14 @@ __pycache__/
 *.pyc
 .env
 .streamlit/
+.venv/
+__pycache__/
+*.pyc
+.env
+.streamlit/
+runs.csv
+.env
+.env
+.env
+.DS_Store
+logs/

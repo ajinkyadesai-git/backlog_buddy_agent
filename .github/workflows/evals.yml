@@ -1,0 +1,51 @@
+name: tests-and-evals
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Number of eval tickets (default 3; 10 runs all)"
+        required: false
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - run: pip install -r requirements-ci.txt
+      - name: Unit tests (offline, Claude and GitHub are faked)
+        run: python -m pytest -q tests
+
+  evals:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - run: pip install -r requirements-ci.txt
+      - name: Skip if the API key secret is missing
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "::warning::ANTHROPIC_API_KEY secret not set; evals skipped."
+      - name: Run evals (dry run, small set on PRs to keep cost low)
+        if: env.ANTHROPIC_API_KEY != ''
+        run: python evals/run.py --limit ${{ github.event.inputs.limit || '3' }} --min-pass 0.6
+      - uses: actions/upload-artifact@v4
+        if: always() && env.ANTHROPIC_API_KEY != ''
+        with:
+          name: eval-results
+          path: |
+            evals/results.md
+            evals/results.json
+            logs/nodes.jsonl

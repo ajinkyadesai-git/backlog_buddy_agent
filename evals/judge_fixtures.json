@@ -1,0 +1,127 @@
+[
+  {
+    "id": "E07",
+    "story": {
+      "title": "Make board view cards announce meaningful content to NVDA",
+      "description": "As a screen reader user (NVDA), I want each card on the Board View to be announced with its meaningful content so that I can navigate and use the board like sighted users. Currently NVDA only reads 'group' repeatedly for every card, making the Board View unusable with assistive technology; similar tickets found were unrelated and no recent metrics exist for this feature. Follow-ups: announcing columns/lanes with card counts and making drag-and-drop card moves accessible via keyboard and screen reader are out of scope for this story.",
+      "acceptance_criteria": [
+        "Given an NVDA user on the Board View, when focus moves to a card, then NVDA announces the card's title and key details (e.g., status/column) instead of 'group'.",
+        "Given an NVDA user on the Board View, when they navigate between cards using the keyboard, then each card receives focus in a logical order and is announced individually without repeated generic 'group' announcements.",
+        "Given a card is rendered on the Board View, when inspected with an accessibility tree tool, then it exposes an appropriate role and an accessible name derived from its content.",
+        "Given an NVDA user focused on a card, when they activate it with Enter or Space, then the card opens and NVDA announces the opened card details.",
+        "Given the Board View, when an automated accessibility check (e.g., axe) is run, then no violations are reported for missing accessible names or invalid ARIA roles on cards."
+      ],
+      "estimate": 5,
+      "labels": [
+        "bug",
+        "accessibility",
+        "board-view"
+      ]
+    }
+  },
+  {
+    "id": "E10",
+    "story": {
+      "title": "Prevent silent loss of comments added offline on iOS",
+      "description": "As an iPhone app user, I want comments I add without signal to be kept and clearly flagged if they can't be sent so that I never lose what I wrote without knowing. Users report comments vanishing with no error when connectivity drops (e.g., in an elevator), seen 3 times; similar tickets are unrelated and no recent Comments metrics exist. Follow-ups: automatic background retry/offline queue across app restarts and parity on Android/web.",
+      "acceptance_criteria": [
+        "Given the iOS device has no network connection, When the user submits a comment, Then the comment remains visible in the thread marked as not sent and is not discarded",
+        "Given a comment failed to send due to no connectivity, When the failure occurs, Then the user sees an error message explaining the comment was not posted and how to retry",
+        "Given a comment is marked as not sent, When the user taps retry with connectivity restored, Then the comment is posted once and the not-sent state is cleared",
+        "Given a comment is marked as not sent, When the user leaves and returns to the same thread in the same app session, Then the unsent comment text is still available to retry or delete",
+        "Given the network drops mid-request and the server never confirms, When the request times out, Then the comment is treated as not sent and no duplicate is created on retry"
+      ],
+      "estimate": 5,
+      "labels": [
+        "bug",
+        "ios",
+        "comments",
+        "offline"
+      ]
+    }
+  },
+  {
+    "id": "H06",
+    "story": {
+      "title": "Fix webhook deliveries to CRM failing with 401 Unauthorized",
+      "description": "As an integration admin, I want outgoing webhooks to authenticate successfully with our CRM endpoint so that CRM data stays in sync without manual intervention. Since this morning, requests to https://crm.example.com/hooks with an Authorization header are rejected with 401 after working last week; no similar past tickets or recent Webhooks metrics were found, so investigation should start with recent changes to header handling, credential storage/rotation and redirects. Follow-ups (out of scope): admin-facing alerting on repeated auth failures and an automatic retry/replay of webhooks dropped during the outage.",
+      "acceptance_criteria": [
+        "Given a webhook configured for https://crm.example.com/hooks with valid Authorization credentials, When a triggering event occurs, Then the request is sent with the configured Authorization header unchanged and the CRM responds with a 2xx status",
+        "Given the root cause of the 401 failures is identified, When the fix is deployed, Then an automated test reproduces the original failure scenario and passes against the fix",
+        "Given the webhook endpoint returns a redirect, When the webhook is delivered, Then the Authorization header is handled consistently with last week's behavior and delivery does not fail with 401",
+        "Given the webhook credentials are genuinely invalid, When a delivery is attempted, Then the delivery is recorded as failed with the 401 status code and response details visible in the webhook delivery log",
+        "Given the fix is deployed, When webhook deliveries to the CRM are monitored for 24 hours, Then no 401 errors occur for webhooks with valid credentials"
+      ],
+      "estimate": 3,
+      "labels": [
+        "bug",
+        "webhooks",
+        "integrations",
+        "auth"
+      ]
+    }
+  },
+  {
+    "id": "E01",
+    "story": {
+      "title": "Fix 2FA codes reported as expired immediately on Android",
+      "description": "As an Android user, I want a freshly received 2FA code to be accepted when I enter it so that I can log in without being locked out of my account. Android users get a 'code expired' error even when they enter the code about 5 seconds after it arrives, while iOS appears unaffected; this likely relates to T-102 (Mobile login 2FA intermittently broken). Follow-ups: account unlock and support recovery for users already locked out, and adding 2FA failure metrics (no recent data is currently available).",
+      "acceptance_criteria": [
+        "Given an Android user has just received a valid 2FA code, When they enter it within the code's validity window, Then the code is accepted and they are logged in.",
+        "Given an Android device whose clock is skewed by up to the server's supported tolerance, When the user enters a valid 2FA code within its validity window, Then the code is accepted and no 'code expired' error is shown.",
+        "Given an Android user enters a 2FA code after its validity window has passed, When they submit it, Then they see the 'code expired' error and can request a new code.",
+        "Given an Android user enters a valid but expired-labelled code that previously failed, When they submit it, Then the failure does not count toward account lockout attempts.",
+        "Given the fix is deployed, When the same 2FA login flow is run on iOS, Then iOS behavior is unchanged and valid codes are still accepted."
+      ],
+      "estimate": 5,
+      "labels": [
+        "bug",
+        "android",
+        "2fa",
+        "auth"
+      ]
+    }
+  },
+  {
+    "id": "E03",
+    "story": {
+      "title": "Bulk Edit labels on multiple selected tickets",
+      "description": "As a power user, I want to select multiple tickets and add, remove, or replace their labels in a single action so that I don't have to open and update hundreds of tickets one by one. Context: after renaming a label from 'p1' to 'urgent', a user had to manually edit ~300 tickets; this overlaps with existing request T-103 (Bulk Edit for labels across 100+ items), which should be linked or merged. Follow-ups (out of scope): Bulk Edit for other fields (assignee, status, priority), undo of a bulk operation, and global label rename that updates all tickets automatically.",
+      "acceptance_criteria": [
+        "Given I am viewing a ticket list, When I select two or more tickets, Then a Bulk Edit action becomes available showing the number of selected tickets",
+        "Given I have selected multiple tickets and opened Bulk Edit, When I add a label and confirm, Then that label is added to every selected ticket and each ticket's existing labels are otherwise unchanged",
+        "Given I have selected multiple tickets and opened Bulk Edit, When I remove a label and confirm, Then that label is removed from every selected ticket that had it and tickets without it are unaffected",
+        "Given I have selected 300 tickets labeled 'p1', When I use Bulk Edit to replace 'p1' with 'urgent' and confirm, Then all 300 tickets show 'urgent' instead of 'p1' without my opening any ticket individually",
+        "Given a Bulk Edit operation completes, When some tickets could not be updated (e.g., due to missing permissions), Then I see a summary of how many tickets succeeded and which failed, and failed tickets remain unchanged",
+        "Given a Bulk Edit operation completes, When I open the history of any updated ticket, Then the label change is recorded with my user name and timestamp"
+      ],
+      "estimate": 5,
+      "labels": [
+        "enhancement",
+        "bulk-edit",
+        "labels",
+        "productivity"
+      ]
+    }
+  },
+  {
+    "id": "H02",
+    "story": {
+      "title": "Include assignee column in board CSV Export",
+      "description": "As an ops team member, I want the board CSV Export to include the assignee column so that I can use the exported data to run payroll. The assignee column is currently dropped from CSV output, blocking the payroll process; related large-export timeouts are tracked separately in T-101. Follow-ups to split into their own tickets: PDF board Export for weekly review, Monday as first day of week in the due date picker, and dark mode.",
+      "acceptance_criteria": [
+        "Given a board with items that have assignees, When an ops team member runs CSV Export, Then the CSV contains an 'Assignee' column header and each row shows the assignee for that item.",
+        "Given a board item with no assignee, When the board is exported to CSV, Then the Assignee cell for that row is empty and the row is otherwise complete.",
+        "Given a board item with multiple assignees, When the board is exported to CSV, Then all assignees appear in that row's Assignee cell in a single consistently delimited value that does not break CSV column alignment.",
+        "Given an assignee name containing commas, quotes, or non-ASCII characters, When the board is exported to CSV, Then the value is correctly escaped and encoded so it opens intact in common spreadsheet tools.",
+        "Given the assignee column has been added, When the board is exported to CSV, Then all previously exported columns are still present with unchanged headers and values."
+      ],
+      "estimate": 3,
+      "labels": [
+        "bug",
+        "export",
+        "csv"
+      ]
+    }
+  }
+]

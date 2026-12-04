@@ -1,0 +1,419 @@
+{
+  "summary": "**before**: 1/6 stories got different pass/fail verdicts across 5 runs; 12/54 criterion scores changed between runs; mean spread of the average score 0.20.",
+  "rows": [
+    {
+      "id": "E07",
+      "passes": 0,
+      "runs": 5,
+      "avg_min": 3.89,
+      "avg_max": 4.0,
+      "avg_stdev": 0.054,
+      "unstable_criteria": [
+        "testable"
+      ],
+      "scores": [
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 3,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 3,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "passes": 3,
+      "runs": 5,
+      "avg_min": 4.0,
+      "avg_max": 4.22,
+      "avg_stdev": 0.088,
+      "unstable_criteria": [
+        "non_ambiguous",
+        "outcome_focused"
+      ],
+      "scores": [
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 4,
+          "outcome_focused": 5
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 4,
+          "outcome_focused": 5
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 5
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 4,
+          "outcome_focused": 5
+        }
+      ]
+    },
+    {
+      "id": "H06",
+      "passes": 0,
+      "runs": 5,
+      "avg_min": 3.78,
+      "avg_max": 3.89,
+      "avg_stdev": 0.054,
+      "unstable_criteria": [
+        "testable"
+      ],
+      "scores": [
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 3,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 3,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        }
+      ]
+    },
+    {
+      "id": "E01",
+      "passes": 0,
+      "runs": 5,
+      "avg_min": 3.67,
+      "avg_max": 3.78,
+      "avg_stdev": 0.044,
+      "unstable_criteria": [
+        "testable"
+      ],
+      "scores": [
+        {
+          "independent": 3,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 3,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 3,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 3,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 3,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 3,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 3,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "passes": 0,
+      "runs": 5,
+      "avg_min": 3.89,
+      "avg_max": 4.11,
+      "avg_stdev": 0.07,
+      "unstable_criteria": [
+        "independent",
+        "outcome_focused"
+      ],
+      "scores": [
+        {
+          "independent": 3,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 5
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 3,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 5
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "passes": 0,
+      "runs": 5,
+      "avg_min": 3.89,
+      "avg_max": 4.33,
+      "avg_stdev": 0.165,
+      "unstable_criteria": [
+        "independent",
+        "valuable",
+        "small",
+        "ac_clarity",
+        "outcome_focused"
+      ],
+      "scores": [
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 5,
+          "testable": 4,
+          "ac_clarity": 5,
+          "non_ambiguous": 3,
+          "outcome_focused": 5
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 5,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 5,
+          "negotiable": 4,
+          "valuable": 4,
+          "estimable": 4,
+          "small": 5,
+          "testable": 4,
+          "ac_clarity": 5,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 4,
+          "negotiable": 4,
+          "valuable": 4,
+          "estimable": 4,
+          "small": 4,
+          "testable": 4,
+          "ac_clarity": 4,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        },
+        {
+          "independent": 5,
+          "negotiable": 4,
+          "valuable": 5,
+          "estimable": 4,
+          "small": 5,
+          "testable": 4,
+          "ac_clarity": 5,
+          "non_ambiguous": 3,
+          "outcome_focused": 4
+        }
+      ]
+    }
+  ]
+}
