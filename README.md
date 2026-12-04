@@ -10,7 +10,7 @@ Built with **LangGraph** and **Claude**. A Streamlit demo UI (`app/graph_ui.py`)
 
 ![SprintPilot demo: run the graph, the judge fails the first draft, one revision passes, a person approves](docs/demo.gif)
 
-_30-second walkthrough in offline mode: run the graph, watch the judge fail the first draft (3.11/5) and pass the revision (4.78/5), then approve. [MP4 version](docs/demo.mp4)._
+_30-second walkthrough in offline mode: run the graph, watch the judge fail the first draft (3.11/5) and pass the revision (4.78/5), then approve. [Narrated MP4 version, 1:45](docs/demo.mp4)._
 
 ---
 
