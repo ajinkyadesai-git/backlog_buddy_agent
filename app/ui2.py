@@ -8,8 +8,8 @@ from tools.github_api import create_issue
 from app.agent import plan, draft, reflect, revise, validate_story, read_text
 
 load_dotenv()
-st.set_page_config(page_title="Backlog Buddy (Agentic)", layout="wide")
-st.title("Backlog Buddy — Agentic PM Copilot (GitHub Issues)")
+st.set_page_config(page_title="SprintPilot (Agentic)", layout="wide")
+st.title("SprintPilot — Agentic PM Copilot (GitHub Issues)")
 
 @st.cache_resource
 def load_similar(path): return SimilarSearch(path)

@@ -1,4 +1,4 @@
-# Story Style Guide (Backlog Buddy)
+# Story Style Guide (SprintPilot)
 - Use concise, user-centric “As a … I want … so that …”.
 - Keep product terms consistent: “Export”, “Bulk Edit”, “2FA”.
 - Acceptance Criteria must be testable and unambiguous (Gherkin-like).

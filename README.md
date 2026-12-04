@@ -1,14 +1,18 @@
-# Backlog Buddy v2
+# SprintPilot
 
-Turns a messy bug report or feature request into a sprint-ready user story, checks its own work against a rubric, and files a GitHub issue only after a person approves it.
+An agent that turns messy tickets raised by testers or IT into sprint-ready user stories. It checks its own work with an LLM judge against a rubric, and files a GitHub issue only after a PM or manager approves it.
+
+_Formerly Backlog Buddy._
 
 Built with **LangGraph** and **Claude**. A Streamlit demo UI (`app/graph_ui.py`) runs the graph and shows it live. The v1 Streamlit app is kept on the [`v1` branch](../../tree/v1) for comparison.
+
+**Try it online:** [sprintpilot-agent.streamlit.app](https://sprintpilot-agent.streamlit.app) (offline demo mode: free, no sign-in; the app may take 30 seconds to wake up if nobody has used it recently).
 
 ---
 
 ## In plain words (for business readers)
 
-Product teams get requests in every shape: angry emails, Slack messages, one-line bug reports. Turning each one into a clean, estimated ticket takes a PM 10 to 20 minutes. Backlog Buddy does the first draft in about a minute:
+Product teams get requests in every shape: angry emails, Slack messages, one-line bug reports. Turning each one into a clean, estimated ticket takes a PM 10 to 20 minutes. SprintPilot does the first draft in about a minute:
 
 ```mermaid
 flowchart LR
@@ -212,6 +216,12 @@ python evals/judge_consistency.py --runs 5 --label mine   # how consistent is th
 - **Under the hood**: the checkpoint history, the full state, the node's JSON log lines and the Mermaid source.
 
 The sidebar picks **Offline demo** (default: Claude is swapped for canned answers in `app/offline_llm.py`, free and no API key, the first draft fails the judge and the revision passes) or **Live Claude API** (about 10 cents a ticket). Untick **Dry run** to create a real issue.
+
+Live mode only appears when `ANTHROPIC_API_KEY` is set, and if `LIVE_MODE_PASSWORD` is also set, visitors must type it first. Dry run can only be unticked when `GITHUB_TOKEN` is set.
+
+### Hosted demo
+
+The online demo runs on Streamlit Community Cloud from `main`, with `app/graph_ui.py` as the entry point and Python 3.12 (NumPy 1.26 has no wheels for 3.13). No secrets are set, so it only offers offline mode and dry runs: no API key or GitHub token is exposed and it costs nothing. To enable live mode there, add both `ANTHROPIC_API_KEY` and `LIVE_MODE_PASSWORD` under the app's **Settings → Secrets**, never one without the other.
 
 CI (`.github/workflows/evals.yml`) runs the unit tests on every pull request, then the first 3 eval tickets if the `ANTHROPIC_API_KEY` repository secret is set. Run it by hand from the Actions tab with a larger `limit` for the full set.
 

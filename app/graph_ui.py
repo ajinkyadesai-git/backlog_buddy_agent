@@ -1,4 +1,4 @@
-"""Backlog Buddy demo UI: runs the LangGraph graph and shows it working.
+"""SprintPilot demo UI: runs the LangGraph graph and shows it working.
 
     streamlit run app/graph_ui.py
 
@@ -35,7 +35,7 @@ from graph.build import build_graph
 from graph.state import RUBRIC_CRITERIA, PASS_THRESHOLD
 from run_graph import SAMPLE
 
-st.set_page_config(page_title="Backlog Buddy: LangGraph demo", layout="wide")
+st.set_page_config(page_title="SprintPilot: LangGraph demo", layout="wide")
 
 NODE_TITLES = {
     "parse": "extract facts, find similar tickets and metrics",
@@ -55,20 +55,34 @@ ss.setdefault("config", None)
 # ---------- sidebar ----------
 with st.sidebar:
     st.header("Settings")
+    # Live mode needs ANTHROPIC_API_KEY. If LIVE_MODE_PASSWORD is also set (do this on any
+    # public deployment), visitors must type it first, so nobody else spends your credits.
+    has_key = bool(os.getenv("ANTHROPIC_API_KEY"))
+    live_password = os.getenv("LIVE_MODE_PASSWORD", "")
+    options = ["Offline demo (canned answers, free)"]
+    if has_key:
+        options.append("Live Claude API")
     mode = st.radio(
         "Claude calls",
-        ["Offline demo (canned answers, free)", "Live Claude API"],
+        options,
         help="Offline swaps only the Claude call. The LangGraph graph, routing, "
              "checkpointer and interrupt are the real ones.",
     )
     live = mode.startswith("Live")
-    if live and not os.getenv("ANTHROPIC_API_KEY"):
-        st.error("Add ANTHROPIC_API_KEY to .env for live mode.")
+    if not has_key:
+        st.caption("Live mode appears when ANTHROPIC_API_KEY is set (in .env locally).")
+    if live and live_password:
+        if st.text_input("Live mode password", type="password") != live_password:
+            st.info("Enter the password to use live mode. Running offline until then.")
+            live = False
     if live:
         st.caption(f"Model: {llm.MODEL}. About 10 cents per ticket.")
-    dry_run = st.checkbox("Dry run (don't create a real GitHub issue)", value=True)
-    if not dry_run and not os.getenv("GITHUB_TOKEN"):
-        st.warning("Set GITHUB_TOKEN, GH_OWNER and GH_REPO in .env to create real issues.")
+    can_create = bool(os.getenv("GITHUB_TOKEN"))
+    dry_run = st.checkbox("Dry run (don't create a real GitHub issue)", value=True,
+                          disabled=not can_create)
+    if not can_create:
+        dry_run = True
+        st.caption("Real issue creation needs GITHUB_TOKEN, GH_OWNER and GH_REPO in .env.")
     st.divider()
     st.caption(f"Loop cap: {nodes.MAX_REVISIONS} revisions. Pass bar: every criterion ≥ {PASS_THRESHOLD}/5.")
 
@@ -210,7 +224,7 @@ def resume(decision):
 
 
 # ---------- page ----------
-st.title("Backlog Buddy: messy ticket → approved user story")
+st.title("SprintPilot: messy ticket → approved user story")
 st.caption("A LangGraph StateGraph: parse → draft → reflect ⇄ revise (max 2) → ⏸ human approval → create_issue")
 
 left, right = st.columns([1, 1])
