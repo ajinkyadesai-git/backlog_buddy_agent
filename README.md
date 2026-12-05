@@ -8,6 +8,10 @@ Built with **LangGraph** and **Claude**. A Streamlit demo UI (`app/graph_ui.py`)
 
 **Try it online:** [sprintpilot-agent.streamlit.app](https://sprintpilot-agent.streamlit.app) (offline demo mode: free, no sign-in; the app may take 30 seconds to wake up if nobody has used it recently).
 
+![SprintPilot demo: run the graph, the judge fails the first draft, one revision passes, a person approves](docs/demo.gif)
+
+_30-second walkthrough in offline mode: run the graph, watch the judge fail the first draft (3.11/5) and pass the revision (4.78/5), then approve. [Narrated MP4 version, 1:45](docs/demo.mp4)._
+
 ---
 
 ## In plain words (for business readers)
@@ -66,6 +70,10 @@ graph TD;
 | `reflect` | LLM-as-judge: Claude scores 9 rubric criteria 1 to 5 against anchored definitions (`docs/rubric.md`), quoting evidence first. Optionally (`JUDGE_SAMPLES=3`) it scores 3 times in parallel and keeps the median per criterion. Code, not the model, decides pass: every criterion >= 4 | `score`, `rubric_scores`, `passed`, `critique` |
 | `revise` | Claude rewrites the story from the critique | `draft_story`, `revision_count + 1` |
 | `create_issue` | The only side effect. Runs after approval; dry run unless `--live` | `issue_url` |
+
+**Data flow**: what happens to one ticket, and where each piece of data comes from and goes.
+
+![SprintPilot data flow](docs/data_flow.png)
 
 **Key design choices**
 
