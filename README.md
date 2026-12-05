@@ -233,6 +233,32 @@ The online demo runs on Streamlit Community Cloud from `main`, with `app/graph_u
 
 CI (`.github/workflows/evals.yml`) runs the unit tests on every pull request, then the first 3 eval tickets if the `ANTHROPIC_API_KEY` repository secret is set. Run it by hand from the Actions tab with a larger `limit` for the full set.
 
+### Running it for real
+
+The public demo runs offline with dry run on purpose, so strangers can't spend API credits or file issues in the repo. Locally it runs live with Claude and files real issues.
+
+**Live on your machine**
+
+1. In `.env`, set `ANTHROPIC_API_KEY`, plus `GITHUB_TOKEN` (a fine-grained token with Issues: read and write on one repo), `GH_OWNER` and `GH_REPO` (for this repo: `ajinkyadesai-git` and `sprintpilot-agent`).
+2. Run `streamlit run app/graph_ui.py`, pick **Live Claude API** in the sidebar, and untick **Dry run**.
+3. Click **Run the graph**, review the story, then **Approve and create the issue**. The issue link appears when it's filed.
+4. Or from the terminal: `python run_graph.py --live` (add a file name to use your own report).
+
+**Live on the hosted demo (optional)**
+
+1. In Streamlit Community Cloud, open the app's **Settings → Secrets** and add `ANTHROPIC_API_KEY` and `LIVE_MODE_PASSWORD` together, never the key alone.
+2. Leave `GITHUB_TOKEN` out. The password only guards the Claude calls; with a token set, any visitor could untick Dry run and file issues.
+3. Save. The app restarts, and **Live Claude API** appears behind the password. Each live run costs about 10 cents.
+
+**What real production would add**
+
+- **Sign-in**: SSO in front of the UI instead of a shared password, with each approval recorded under a person's name.
+- **A persistent checkpointer**: Postgres or SQLite instead of `MemorySaver`, with one thread id per ticket, so a run waiting hours for approval survives a restart.
+- **Intake by webhook**: a new Jira, Zendesk or GitHub ticket starts a run, and approval happens in Slack or a review queue.
+- **Spend and rate limits**: per-user and daily caps on Claude calls, prompt caching for the style guide and rubric, and a cheaper model for `parse`.
+- **Monitoring**: LangSmith traces and dashboards on `logs/nodes.jsonl` (latency, tokens, judge scores), alerts on failures, and the eval suite run on every change.
+- **Dedupe**: check for an existing issue before filing a new one.
+
 ## Project layout
 
 ```
